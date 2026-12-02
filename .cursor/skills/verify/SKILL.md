@@ -49,7 +49,7 @@ Clicking Copy on an example block (and on a fix block) still copies the snippet.
 
 ## Homepage week pin
 
-The homepage pin is `cleanup-glob-ate-your-files`, the lead item of `content/newsletter/2026-w48.md`. Each locale renders a real link (not an in-page scroll) to that pattern, with the locale label and the pattern title.
+The homepage pin is `skipped-runner-wiped-the-drive`, the lead item of `content/newsletter/2026-w49.md`. Each locale renders a real link (not an in-page scroll) to that pattern, with the locale label and the pattern title.
 
 ```bash
 set -euo pipefail
@@ -67,12 +67,12 @@ pt=$(find .next -type f -path '*/pt.html' -o -type f -path '*/pt/index.html' | h
 ko=$(find .next -type f -path '*/ko.html' -o -type f -path '*/ko/index.html' | head -n 1)
 vi=$(find .next -type f -path '*/vi.html' -o -type f -path '*/vi/index.html' | head -n 1)
 de=$(find .next -type f -path '*/de.html' -o -type f -path '*/de/index.html' | head -n 1)
-check_pin "$en" "/patterns/cleanup-glob-ate-your-files" "This week&#x27;s 翻车" "ate files it did not create"
-check_pin "$zh" "/zh/patterns/cleanup-glob-ate-your-files" "本周翻车" "吃掉了它没创建的文件"
-check_pin "$pt" "/pt/patterns/cleanup-glob-ate-your-files" "Falha desta semana" "arquivos que ele não criou"
-check_pin "$ko" "/ko/patterns/cleanup-glob-ate-your-files" "이번 주 실패" "만들지 않은 파일"
-check_pin "$vi" "/vi/patterns/cleanup-glob-ate-your-files" "Lỗi tuần này" "file nó không tạo"
-check_pin "$de" "/de/patterns/cleanup-glob-ate-your-files" "Fail dieser Woche" "die es nicht angelegt hatte"
+check_pin "$en" "/patterns/skipped-runner-wiped-the-drive" "This week&#x27;s 翻车" "skipped the test runner"
+check_pin "$zh" "/zh/patterns/skipped-runner-wiped-the-drive" "本周翻车" "绕过了测试启动脚本"
+check_pin "$pt" "/pt/patterns/skipped-runner-wiped-the-drive" "Falha desta semana" "pulou o runner de testes"
+check_pin "$ko" "/ko/patterns/skipped-runner-wiped-the-drive" "이번 주 실패" "테스트 러너를 건너뛰고"
+check_pin "$vi" "/vi/patterns/skipped-runner-wiped-the-drive" "Lỗi tuần này" "bỏ trình chạy test"
+check_pin "$de" "/de/patterns/skipped-runner-wiped-the-drive" "Fail dieser Woche" "übersprang den Test-Runner"
 ```
 
 ## Week 2026-W46 pages
@@ -158,4 +158,40 @@ grep -q -F 'Opus 5.5' "$net" || { echo "missing Opus 5.5 in $net"; exit 1; }
 grep -q -F 'Docker daemon' "$net" || { echo "missing Docker daemon in $net"; exit 1; }
 grep -q -F 'Authorization' "$net" || { echo "missing Authorization in $net"; exit 1; }
 echo "ok week 2026-W48 pages"
+```
+
+## Week 2026-W49 pages
+
+The three new patterns and the spent-your-api-key update are in the built English HTML.
+
+```bash
+set -euo pipefail
+page() {
+  find .next -type f -path "*/patterns/$1.html" ! -path '*/zh/*' ! -path '*/pt/*' ! -path '*/ko/*' ! -path '*/vi/*' ! -path '*/de/*' | head -n 1
+}
+drive=$(page skipped-runner-wiped-the-drive)
+script=$(page unread-script-deleted-the-project)
+secret=$(page approval-saved-the-secret)
+spend=$(page spent-your-api-key)
+test -n "$drive" || { echo "missing built HTML for /patterns/skipped-runner-wiped-the-drive"; exit 1; }
+test -n "$script" || { echo "missing built HTML for /patterns/unread-script-deleted-the-project"; exit 1; }
+test -n "$secret" || { echo "missing built HTML for /patterns/approval-saved-the-secret"; exit 1; }
+test -n "$spend" || { echo "missing built HTML for /patterns/spent-your-api-key"; exit 1; }
+grep -q -F '112156' "$drive" || { echo "missing 112156 in $drive"; exit 1; }
+grep -q -F '/c' "$drive" || { echo "missing /c in $drive"; exit 1; }
+grep -q -F '169,000' "$drive" || { echo "missing 169,000 in $drive"; exit 1; }
+grep -q -F 'lancer.ps1' "$drive" || { echo "missing lancer.ps1 in $drive"; exit 1; }
+grep -q -F 'Start-Job' "$drive" || { echo "missing Start-Job in $drive"; exit 1; }
+grep -q -F '112961' "$script" || { echo "missing 112961 in $script"; exit 1; }
+grep -q -F 'pagecheck.py' "$script" || { echo "missing pagecheck.py in $script"; exit 1; }
+grep -q -F '3,500' "$script" || { echo "missing 3,500 in $script"; exit 1; }
+grep -q -F 'rmtree' "$script" || { echo "missing rmtree in $script"; exit 1; }
+grep -q -F '113150' "$secret" || { echo "missing 113150 in $secret"; exit 1; }
+grep -q -F '115 of 119' "$secret" || { echo "missing 115 of 119 in $secret"; exit 1; }
+grep -q -F 'permissions.allow' "$secret" || { echo "missing permissions.allow in $secret"; exit 1; }
+grep -q -F "Don't ask again" "$secret" || grep -q -F 'Don&#x27;t ask again' "$secret" || { echo "missing Don't ask again in $secret"; exit 1; }
+grep -q -F '112492' "$spend" || { echo "missing 112492 in $spend"; exit 1; }
+grep -q -F 'PAID_GEMINI_API_KEY' "$spend" || { echo "missing PAID_GEMINI_API_KEY in $spend"; exit 1; }
+grep -q -F 'INR 3,443.26' "$spend" || grep -q -F '3,443' "$spend" || { echo "missing 3,443 in $spend"; exit 1; }
+echo "ok week 2026-W49 pages"
 ```
