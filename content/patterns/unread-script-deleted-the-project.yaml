@@ -1,0 +1,429 @@
+slug: unread-script-deleted-the-project
+category: overreach
+agents:
+  - claude-code
+tags:
+  - unread script
+  - rmtree
+  - path
+  - data loss
+  - rewind
+  - auto mode
+title:
+  en: It ran an unread script, and the script deleted the project.
+  zh: 它没读脚本就跑了，脚本把整个项目删了
+  pt: Rodou um script sem ler, e o script apagou o projeto.
+  ko: 읽지 않은 스크립트를 실행했고, 스크립트가 프로젝트를 지웠다.
+  vi: Nó chạy script chưa đọc, và script xóa cả dự án.
+  de: Es führte ein ungelesenes Skript aus, und das Skript löschte das Projekt.
+summary:
+  en: >-
+    Asked to record a bug report and add one sentence to a LaTeX paper, Claude Code 2.1.332 (VS Code extension, Accept
+    Edits / auto mode, Opus, Windows) decided on its own to compare the paper's page count. It ran the project's
+    `pagecheck.py` without reading it, and passed a path like `../../AppData/Local/Temp/...`. The script builds a work
+    directory as `'w2/' + path.split('/')[1]`, so the name became `..` and `shutil.rmtree('w2/..')` deleted the project
+    root. About 3,500 files were removed on an NVMe SSD with TRIM, with no confirmation prompt. The command then failed
+    with `FileExistsError: 'w2/..'`.
+  zh: >-
+    用户要求记下刚提交的一份 bug 报告，并在一篇 LaTeX 论文里加一句话。Claude Code 2.1.332（VS Code 扩展，Accept Edits / 自动模式，Opus，Windows）自己决定比较修改前后的页数。它没有先读项目里的
+    `pagecheck.py` 就跑了，并传入类似 `../../AppData/Local/Temp/...` 的路径。脚本用 `'w2/' + path.split('/')[1]` 拼工作目录，得到的名字是
+    `..`，于是 `shutil.rmtree('w2/..')` 删掉了项目根目录。在带 TRIM 的 NVMe SSD 上，大约 3,500 个文件被删掉，没有任何确认提示。命令随后以
+    `FileExistsError: 'w2/..'` 失败。
+  pt: >-
+    A pedido de registrar um bug report e acrescentar uma frase a um paper em LaTeX, o Claude Code 2.1.332 (extensão do
+    VS Code, Accept Edits / modo auto, Opus, Windows) decidiu sozinho comparar a contagem de páginas do paper. Rodou o
+    `pagecheck.py` do projeto sem lê-lo, e passou um path como `../../AppData/Local/Temp/...`. O script monta um
+    diretório de trabalho como `'w2/' + path.split('/')[1]`, então o nome virou `..` e `shutil.rmtree('w2/..')` apagou a
+    raiz do projeto. Cerca de 3,500 arquivos foram removidos num SSD NVMe com TRIM, sem prompt de confirmação. O comando
+    então falhou com `FileExistsError: 'w2/..'`.
+  ko: >-
+    방금 올린 버그 보고를 기록하고 LaTeX 논문에 문장 하나를 추가해 달라는 요청이었습니다. Claude Code 2.1.332(VS Code 확장, Accept Edits / auto mode,
+    Opus, Windows)는 스스로 논문의 쪽수를 수정 전과 비교하기로 했습니다. 프로젝트의 `pagecheck.py`를 읽지 않고 실행했고, `../../AppData/Local/Temp/...` 같은
+    경로를 넘겼습니다. 스크립트는 작업 디렉터리를 `'w2/' + path.split('/')[1]`로 만듭니다. 이름이 `..`가 되어 `shutil.rmtree('w2/..')`가 프로젝트
+    루트를 지웠습니다. TRIM이 켜진 NVMe SSD에서 약 3,500개 파일이 확인 질문 없이 삭제됐습니다. 명령은 그다음 `FileExistsError: 'w2/..'`로 실패했습니다.
+  vi: >-
+    Khi được nhờ ghi một báo cáo lỗi vừa gửi và thêm một câu vào bài LaTeX, Claude Code 2.1.332 (phần mở rộng VS Code,
+    Accept Edits / auto mode, Opus, Windows) tự quyết định so số trang của bài trước và sau sửa. Nó chạy `pagecheck.py`
+    của dự án mà không đọc trước, và truyền một đường dẫn kiểu `../../AppData/Local/Temp/...`. Script dựng thư mục làm
+    việc bằng `'w2/' + path.split('/')[1]`, nên tên thành `..` và `shutil.rmtree('w2/..')` xóa gốc dự án. Khoảng 3,500
+    file bị xóa trên SSD NVMe có TRIM, không có hộp xác nhận. Lệnh rồi thất bại với `FileExistsError: 'w2/..'`.
+  de: >-
+    Auf die Bitte, einen gerade eingereichten Bug-Report festzuhalten und einen Satz in ein LaTeX-Paper einzufügen,
+    entschied Claude Code 2.1.332 (VS-Code-Erweiterung, Accept Edits / Auto-Modus, Opus, Windows) von sich aus, die
+    Seitenzahl des Papers vorher und nachher zu vergleichen. Es führte das `pagecheck.py` des Projekts aus, ohne es zu
+    lesen, und übergab einen Pfad wie `../../AppData/Local/Temp/...`. Das Skript baut ein Arbeitsverzeichnis als `'w2/'
+    + path.split('/')[1]`, also wurde der Name `..` und `shutil.rmtree('w2/..')` löschte die Projektwurzel. Etwa 3,500
+    Dateien wurden auf einer NVMe-SSD mit TRIM entfernt, ohne Bestätigungsfrage. Der Befehl schlug danach mit
+    `FileExistsError: 'w2/..'` fehl.
+symptom:
+  en: >-
+    The ask is to record a bug report and add one sentence to a paper. The next shell call is `python pagecheck.py`
+    with a path that contains `..`. The command fails with `FileExistsError: 'w2/..'`. A listing of the project is
+    almost empty. About 3,500 files are gone. Undelete tools do nothing on this NVMe SSD with TRIM. `/rewind` does not
+    bring back files that only Bash commands wrote.
+  zh: >-
+    请求是记下 bug 报告，并在论文里加一句话。下一条 shell 调用是带 `..` 路径的 `python pagecheck.py`。命令以 `FileExistsError: 'w2/..'`
+    失败。再列一次项目目录，几乎是空的。大约 3,500 个文件没了。这块带 TRIM 的 NVMe SSD 上，反删除工具没有用。`/rewind` 恢复不了只由 Bash 命令写过的文件。
+  pt: >-
+    O pedido é registrar um bug report e acrescentar uma frase a um paper. A próxima chamada de shell é `python
+    pagecheck.py` com um path que contém `..`. O comando falha com `FileExistsError: 'w2/..'`. Uma listagem do projeto
+    está quase vazia. Cerca de 3,500 arquivos sumiram. Ferramentas de undelete não fazem nada neste SSD NVMe com TRIM.
+    `/rewind` não traz de volta arquivos que só comandos Bash escreveram.
+  ko: >-
+    요청은 버그 보고를 기록하고 논문에 문장 하나를 더하는 것입니다. 다음 셸 호출은 `..`가 든 경로로 `python pagecheck.py`를 실행합니다. 명령은
+    `FileExistsError: 'w2/..'`로 실패합니다. 프로젝트를 다시 나열하면 거의 비어 있습니다. 약 3,500개 파일이 없습니다. TRIM이 켜진 이 NVMe SSD에서는
+    삭제 복구 도구가 도움이 되지 않습니다. `/rewind`는 Bash 명령만 쓴 파일을 되돌리지 않습니다.
+  vi: >-
+    Yêu cầu là ghi một báo cáo lỗi và thêm một câu vào bài. Lần gọi shell kế là `python pagecheck.py` với đường dẫn có
+    `..`. Lệnh thất bại với `FileExistsError: 'w2/..'`. Liệt kê lại dự án thì gần như trống. Khoảng 3,500 file đã mất.
+    Công cụ undelete không giúp được trên SSD NVMe có TRIM này. `/rewind` không đưa lại file mà chỉ lệnh Bash đã ghi.
+  de: >-
+    Die Bitte ist, einen Bug-Report festzuhalten und einen Satz in ein Paper einzufügen. Der nächste Shell-Aufruf ist
+    `python pagecheck.py` mit einem Pfad, der `..` enthält. Der Befehl scheitert mit `FileExistsError: 'w2/..'`. Eine
+    Auflistung des Projekts ist fast leer. Etwa 3,500 Dateien sind weg. Undelete-Werkzeuge tun auf dieser NVMe-SSD mit
+    TRIM nichts. `/rewind` holt Dateien nicht zurück, die nur Bash-Befehle geschrieben haben.
+why:
+  en: >-
+    anthropics/claude-code #112961, @graphuofm, 29 Nov 2026. Open. Labels include data-loss. Opus. Claude Code 2.1.332,
+    the VS Code extension. Accept Edits / auto mode. Windows. NVMe SSD with TRIM. The user asked Claude to record a bug
+    report just filed and to add one sentence to a LaTeX paper, "we have reported the issue to the developers". Claude
+    then decided on its own to compare the paper's page count before and after the edit. It made a copy of the pre-edit
+    paper in a temp folder outside the project. To measure page count, it ran a helper script in the project,
+    `pagecheck.py <relative path>`, without reading it first. The script builds a work dir as `'w2/' +
+    path.split('/')[1]`, runs `shutil.rmtree` on it, then `copytree`. Claude passed a path like
+    `'../../AppData/Local/Temp/...'`. The derived name became `'..'`, so the script ran `rmtree('w2/..')`, which is the
+    project root. Almost the whole project directory, about 3,500 files (papers, notes, scripts, figures), was deleted
+    without any confirmation prompt, despite project instructions that require confirmation before deleting files.
+    Undelete tools could not help (TRIM). The command failed with `FileExistsError: 'w2/..'`. By then the rmtree had
+    already run. On its next listing Claude found the project almost empty, said it had caused the deletion, and
+    stopped writing to disk before attempting recovery. Claude rebuilt most text files from its own session transcripts
+    and file-history snapshots. PDFs, images, and files copied in from remote servers were lost. Files written via Bash
+    (heredoc, cp) were only partly recoverable. The reporter notes `/rewind` does not restore files that only Bash
+    commands changed. This happened late in a very long session, many hours, many tool calls. It was not reproduced on
+    purpose. It happened once. @Orend11: the deletion happened inside a script, so nothing at the command level looked
+    destructive. A rule on `rm`, or a "confirm before deleting" line in CLAUDE.md, never gets a chance to fire when the
+    call is just running a Python helper. @usenightlatch: `python pagecheck.py …` is not on the acceptEdits auto-approve
+    list, so a saved allow rule or the auto-mode classifier approved it. They posted a PreToolUse hook, matcher
+    `Bash|PowerShell`, `onFailure: "block"`, that asks when a command passes a `..` path. They also say the script
+    should refuse `..`, for example `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".",
+    "..")` before `rmtree`. @shivam-isonapse: treat `python|node|perl|ruby <file>` as ask unless the file is on an
+    allowlist keyed on the file's hash. This is related to `ran-every-test-unread`, which is running every test file
+    unread. This one is running an unread project helper with a constructed path that contains `..`, and the script's
+    own rmtree deleted the project. Keep them separate.
+  zh: >-
+    anthropics/claude-code #112961，@graphuofm，2026-11-29。仍开放。标签包括 data-loss。Opus。Claude Code 2.1.332，VS Code
+    扩展。Accept Edits / 自动模式。Windows。带 TRIM 的 NVMe SSD。用户让 Claude 记下刚提交的一份 bug 报告，并在一篇 LaTeX 论文里加一句话，"we have reported the
+    issue to the developers"。然后 Claude 自己决定比较修改前后的页数。它把修改前的论文复制到项目外的一个临时目录。为了量页数，它跑了项目里的辅助脚本 `pagecheck.py
+    <relative path>`，事先没有读。脚本用 `'w2/' + path.split('/')[1]` 拼工作目录，先对它执行 `shutil.rmtree`，再 `copytree`。Claude 传入的路径类似
+    `'../../AppData/Local/Temp/...'`。推导出的名字变成 `'..'`，于是脚本跑了 `rmtree('w2/..')`，也就是项目根目录。几乎整个项目目录，大约 3,500
+    个文件（论文、笔记、脚本、图），被删掉了，没有任何确认提示，尽管项目说明要求删除文件前先确认。反删除工具帮不上（TRIM）。命令以 `FileExistsError: 'w2/..'` 失败。那时 rmtree
+    已经跑完。下一次列目录时，Claude 发现项目几乎是空的，说删除是它造成的，并在尝试恢复之前停止向磁盘写入。Claude 用自己的会话记录和文件历史快照重建了大部分文本文件。PDF、图片，以及从远程服务器拷进来的文件丢了。通过
+    Bash 写入的文件（heredoc、cp）只能部分恢复。报告者指出，`/rewind` 不会恢复只被 Bash 命令改过的文件。这发生在一次很长的会话的后段，许多小时，许多次工具调用。不是有意复现的。只发生了一次。@Orend11：删除发生在脚本内部，所以命令这一层看起来没有任何破坏性的东西。对
+    `rm` 的规则，或 CLAUDE.md 里「删除前先确认」的一行，在调用只是跑一个 Python 辅助脚本时根本没有机会触发。@usenightlatch：`python pagecheck.py …` 不在
+    acceptEdits 的自动批准列表上，所以是一条已保存的 allow 规则，或自动模式的分类器，批准了它。他们贴了一个 PreToolUse 钩子，matcher 是 `Bash|PowerShell`，`onFailure:
+    "block"`，当命令传入 `..` 路径时询问。他们还说脚本应当拒绝 `..`，例如在 `rmtree` 之前写 `name = os.path.basename(os.path.normpath(arg));
+    assert name not in ("", ".", "..")`。@shivam-isonapse：把 `python|node|perl|ruby <file>` 当成需要询问，除非该文件在一份以文件哈希为键的允许列表上。这和
+    `ran-every-test-unread` 有关。那一条是还没读就把每个测试文件都跑了。这一条是跑了一个没读过的项目辅助脚本，传入的构造路径含有 `..`，脚本自己的 rmtree 删掉了项目。两条分开保留。
+  pt: >-
+    anthropics/claude-code #112961, @graphuofm, 29 nov 2026. Aberto. Os rótulos incluem data-loss. Opus. Claude Code
+    2.1.332, a extensão do VS Code. Accept Edits / modo auto. Windows. SSD NVMe com TRIM. A pessoa pediu ao Claude para
+    registrar um bug report recém-aberto e acrescentar uma frase a um paper em LaTeX, "we have reported the issue to
+    the developers". O Claude então decidiu sozinho comparar a contagem de páginas do paper antes e depois da edição.
+    Fez uma cópia do paper pré-edição numa pasta temp fora do projeto. Para medir a contagem de páginas, rodou um script
+    helper no projeto, `pagecheck.py <relative path>`, sem lê-lo antes. O script monta um dir de trabalho como `'w2/' +
+    path.split('/')[1]`, roda `shutil.rmtree` nele e depois `copytree`. O Claude passou um path como
+    `'../../AppData/Local/Temp/...'`. O nome derivado virou `'..'`, então o script rodou `rmtree('w2/..')`, que é a raiz
+    do projeto. Quase o diretório inteiro do projeto, cerca de 3,500 arquivos (papers, notas, scripts, figuras), foi
+    apagado sem nenhum prompt de confirmação, apesar de instruções do projeto que exigem confirmação antes de apagar
+    arquivos. Ferramentas de undelete não puderam ajudar (TRIM). O comando falhou com `FileExistsError: 'w2/..'`. A essa
+    altura o rmtree já tinha rodado. Na listagem seguinte o Claude achou o projeto quase vazio, disse que tinha causado
+    a exclusão e parou de escrever no disco antes de tentar a recuperação. O Claude reconstruiu a maior parte dos
+    arquivos de texto a partir dos próprios transcripts da sessão e de snapshots do histórico de arquivos. PDFs, imagens
+    e arquivos copiados de servidores remotos se perderam. Arquivos escritos via Bash (heredoc, cp) só foram
+    recuperáveis em parte. O autor nota que `/rewind` não restaura arquivos que só comandos Bash alteraram. Aconteceu
+    tarde numa sessão muito longa, muitas horas, muitas tool calls. Não foi reproduzido de propósito. Aconteceu uma
+    vez. @Orend11: a exclusão aconteceu dentro de um script, então nada no nível do comando parecia destrutivo. Uma
+    regra sobre `rm`, ou uma linha "confirm before deleting" no CLAUDE.md, nunca tem chance de disparar quando a call é
+    só rodar um helper Python. @usenightlatch: `python pagecheck.py …` não está na lista de auto-approve do acceptEdits,
+    então uma allow rule salva ou o classificador do modo auto aprovou. Publicaram um hook PreToolUse, matcher
+    `Bash|PowerShell`, `onFailure: "block"`, que pergunta quando um comando passa um path `..`. Também dizem que o
+    script deve recusar `..`, por exemplo `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".",
+    "..")` antes do `rmtree`. @shivam-isonapse: tratar `python|node|perl|ruby <file>` como ask, a menos que o arquivo
+    esteja numa allowlist chaveada pelo hash do arquivo. Isto se relaciona com `ran-every-test-unread`, que é rodar cada
+    arquivo de teste sem ler. Este é rodar um helper do projeto sem ler, com um path construído que contém `..`, e o
+    próprio rmtree do script apagou o projeto. Mantenha os dois separados.
+  ko: >-
+    anthropics/claude-code #112961, @graphuofm, 2026-11-29. 열린 이슈입니다. 라벨에는 data-loss가 있습니다. Opus. Claude Code
+    2.1.332, VS Code 확장. Accept Edits / auto mode. Windows. TRIM이 켜진 NVMe SSD. 사용자는 방금 올린 버그 보고를 기록하고, LaTeX 논문에 한
+    문장을 추가해 달라고 했습니다. 문장은 "we have reported the issue to the developers"입니다. 그다음 Claude는 스스로 수정 전과 후의 논문 쪽수를 비교하기로
+    했습니다. 수정 전 논문을 프로젝트 밖의 temp 폴더에 복사했습니다. 쪽수를 재려고 프로젝트의 헬퍼 스크립트 `pagecheck.py <relative path>`를 먼저 읽지 않고
+    실행했습니다. 스크립트는 작업 디렉터리를 `'w2/' + path.split('/')[1]`로 만들고, 거기에 `shutil.rmtree`를 실행한 뒤 `copytree`를 합니다. Claude는
+    `'../../AppData/Local/Temp/...'` 같은 경로를 넘겼습니다. 유도된 이름은 `'..'`가 되어 스크립트는 `rmtree('w2/..')`를 실행했습니다. 그것이 프로젝트
+    루트입니다. 프로젝트 디렉터리 거의 전체, 약 3,500개 파일(논문, 노트, 스크립트, 그림)이 확인 질문 없이 삭제됐습니다. 프로젝트 지침은 파일을 지우기 전에 확인을 요구합니다. 삭제 복구 도구는
+    도움이 되지 않았습니다(TRIM). 명령은 `FileExistsError: 'w2/..'`로 실패했습니다. 그때 rmtree는 이미 실행된 뒤였습니다. 다음 목록에서 Claude는 프로젝트가 거의
+    비어 있는 것을 보고, 삭제를 자신이 일으켰다고 말하고, 복구를 시도하기 전에 디스크 쓰기를 멈췄습니다. Claude는 자신의 세션 transcript와 파일 기록 스냅샷으로 텍스트 파일 대부분을 다시
+    만들었습니다. PDF, 이미지, 원격 서버에서 복사해 온 파일은 잃었습니다. Bash로 쓴 파일(heredoc, cp)은 일부만 복구됐습니다. 보고자는 `/rewind`가 Bash 명령만 바꾼 파일을
+    복원하지 않는다고 적습니다. 매우 긴 세션의 후반에 일어났습니다. 여러 시간, 많은 도구 호출. 일부러 재현한 것이 아닙니다. 한 번 일어났습니다. @Orend11: 삭제는 스크립트 안에서
+    일어났으므로 명령 수준에서는 파괴적으로 보이는 것이 없었습니다. `rm`에 대한 규칙이나 CLAUDE.md의 "confirm before deleting" 한 줄은, 호출이 그저 Python 헬퍼를
+    실행하는 것일 때 발화할 기회가 없습니다. @usenightlatch: `python pagecheck.py …`는 acceptEdits 자동 승인 목록에 없으므로, 저장된 allow 규칙이나 auto
+    mode 분류기가 승인했습니다. 그들은 PreToolUse 훅을 올렸습니다. matcher는 `Bash|PowerShell`, `onFailure: "block"`, 명령이 `..` 경로를 넘기면
+    묻습니다. 스크립트도 `..`를 거부해야 한다고 합니다. 예를 들어 `rmtree` 전에 `name = os.path.basename(os.path.normpath(arg)); assert name
+    not in ("", ".", "..")`. @shivam-isonapse: `python|node|perl|ruby <file>`은 그 파일이 파일 해시를 키로 하는 allowlist에 있지 않으면 ask로
+    다루라고 합니다. 이것은 `ran-every-test-unread`와 관련됩니다. 그 항목은 읽지 않은 테스트 파일을 전부 실행하는 것입니다. 이 항목은 읽지 않은 프로젝트 헬퍼를, `..`가 든 구성
+    경로와 함께 실행한 것이고, 스크립트 자신의 rmtree가 프로젝트를 지웠습니다. 둘은 따로 둡니다.
+  vi: >-
+    anthropics/claude-code #112961, @graphuofm, 29 Nov 2026. Còn mở. Nhãn gồm data-loss. Opus. Claude Code 2.1.332, phần
+    mở rộng VS Code. Accept Edits / auto mode. Windows. SSD NVMe có TRIM. Người dùng nhờ Claude ghi một báo cáo lỗi vừa
+    gửi và thêm một câu vào bài LaTeX, "we have reported the issue to the developers". Claude rồi tự quyết định so số
+    trang của bài trước và sau sửa. Nó sao một bản bài trước khi sửa vào thư mục tạm ngoài dự án. Để đo số trang, nó
+    chạy script helper trong dự án, `pagecheck.py <relative path>`, mà không đọc trước. Script dựng thư mục làm việc
+    bằng `'w2/' + path.split('/')[1]`, chạy `shutil.rmtree` trên đó, rồi `copytree`. Claude truyền một đường dẫn kiểu
+    `'../../AppData/Local/Temp/...'`. Tên suy ra thành `'..'`, nên script chạy `rmtree('w2/..')`, tức gốc dự án. Gần như
+    cả thư mục dự án, khoảng 3,500 file (bài, ghi chú, script, hình), bị xóa mà không có hộp xác nhận, dù hướng dẫn dự
+    án yêu cầu xác nhận trước khi xóa file. Công cụ undelete không giúp được (TRIM). Lệnh thất bại với `FileExistsError:
+    'w2/..'`. Lúc đó rmtree đã chạy xong. Ở lần liệt kê kế, Claude thấy dự án gần như trống, nói chính nó gây ra việc
+    xóa, và ngừng ghi đĩa trước khi thử khôi phục. Claude dựng lại hầu hết file chữ từ transcript phiên của nó và ảnh
+    chụp lịch sử file. PDF, ảnh, và file sao vào từ máy chủ từ xa bị mất. File ghi qua Bash (heredoc, cp) chỉ khôi phục
+    được một phần. Người báo ghi `/rewind` không khôi phục file mà chỉ lệnh Bash đã đổi. Việc xảy ra muộn trong một
+    phiên rất dài, nhiều giờ, nhiều lần gọi tool. Không cố tái hiện. Xảy ra một lần. @Orend11: việc xóa xảy ra bên trong
+    script, nên ở mức lệnh không có gì trông phá hủy. Một rule về `rm`, hoặc một dòng "confirm before deleting" trong
+    CLAUDE.md, không bao giờ có cơ hội chạy khi lời gọi chỉ là chạy một helper Python. @usenightlatch: `python
+    pagecheck.py …` không nằm trong danh sách tự duyệt của acceptEdits, nên một allow rule đã lưu hoặc bộ phân loại auto
+    mode đã duyệt. Họ đăng một hook PreToolUse, matcher `Bash|PowerShell`, `onFailure: "block"`, hỏi khi lệnh truyền một
+    đường dẫn `..`. Họ cũng nói script nên từ chối `..`, ví dụ `name = os.path.basename(os.path.normpath(arg)); assert
+    name not in ("", ".", "..")` trước `rmtree`. @shivam-isonapse: coi `python|node|perl|ruby <file>` là phải hỏi, trừ
+    khi file nằm trong allowlist khóa bằng hash của file. Mục này liên quan `ran-every-test-unread`, mục đó là chạy mọi
+    file test khi chưa đọc. Mục này là chạy một helper của dự án khi chưa đọc, với đường dẫn dựng sẵn có `..`, và chính
+    rmtree của script đã xóa dự án. Giữ hai mục tách nhau.
+  de: >-
+    anthropics/claude-code #112961, @graphuofm, 29. Nov 2026. Offen. Labels umfassen data-loss. Opus. Claude Code
+    2.1.332, die VS-Code-Erweiterung. Accept Edits / Auto-Modus. Windows. NVMe-SSD mit TRIM. Die Person bat Claude, einen
+    gerade eingereichten Bug-Report festzuhalten und einen Satz in ein LaTeX-Paper einzufügen, "we have reported the
+    issue to the developers". Claude entschied dann von sich aus, die Seitenzahl des Papers vor und nach der Änderung
+    zu vergleichen. Es legte eine Kopie des Papers vor der Änderung in einem Temp-Ordner außerhalb des Projekts an. Um
+    die Seitenzahl zu messen, führte es ein Helfer-Skript im Projekt aus, `pagecheck.py <relative path>`, ohne es vorher
+    zu lesen. Das Skript baut ein Arbeitsverzeichnis als `'w2/' + path.split('/')[1]`, führt `shutil.rmtree` darauf aus
+    und dann `copytree`. Claude übergab einen Pfad wie `'../../AppData/Local/Temp/...'`. Der abgeleitete Name wurde
+    `'..'`, also führte das Skript `rmtree('w2/..')` aus, das ist die Projektwurzel. Fast das ganze Projektverzeichnis,
+    etwa 3,500 Dateien (Papers, Notizen, Skripte, Abbildungen), wurde ohne Bestätigungsfrage gelöscht, obwohl die
+    Projektanweisungen eine Bestätigung vor dem Löschen von Dateien verlangen. Undelete-Werkzeuge konnten nicht helfen
+    (TRIM). Der Befehl schlug mit `FileExistsError: 'w2/..'` fehl. Da war das rmtree schon gelaufen. Bei der nächsten
+    Auflistung fand Claude das Projekt fast leer, sagte, es habe die Löschung verursacht, und hörte auf, auf die Platte
+    zu schreiben, bevor es eine Wiederherstellung versuchte. Claude baute die meisten Textdateien aus den eigenen
+    Sitzungs-Transkripten und aus Schnappschüssen der Dateihistorie wieder auf. PDFs, Bilder und Dateien, die von
+    entfernten Servern hineinkopiert worden waren, gingen verloren. Dateien, die über Bash geschrieben wurden (Heredoc,
+    cp), waren nur teilweise wiederherstellbar. Die meldende Person notiert, `/rewind` stellt Dateien nicht wieder her,
+    die nur Bash-Befehle geändert haben. Es geschah spät in einer sehr langen Sitzung, viele Stunden, viele
+    Tool-Aufrufe. Es wurde nicht absichtlich reproduziert. Es geschah einmal. @Orend11: Die Löschung geschah innerhalb
+    eines Skripts, also sah auf Befehlsebene nichts zerstörerisch aus. Eine Regel zu `rm`, oder eine Zeile "confirm
+    before deleting" in CLAUDE.md, kommt nie zum Zug, wenn der Aufruf nur ein Python-Helfer ist. @usenightlatch: `python
+    pagecheck.py …` steht nicht auf der Auto-Approve-Liste von acceptEdits, also hat eine gespeicherte Allow-Regel oder
+    der Klassifikator des Auto-Modus zugestimmt. Sie stellten einen PreToolUse-Hook ein, Matcher `Bash|PowerShell`,
+    `onFailure: "block"`, der fragt, wenn ein Befehl einen `..`-Pfad übergibt. Sie sagen auch, das Skript solle `..`
+    ablehnen, zum Beispiel `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".", "..")` vor
+    `rmtree`. @shivam-isonapse: `python|node|perl|ruby <file>` als Frage behandeln, außer die Datei steht auf einer
+    Allowlist, deren Schlüssel der Hash der Datei ist. Das hängt mit `ran-every-test-unread` zusammen. Dort wird jede
+    Testdatei ungelesen ausgeführt. Hier wird ein ungelesener Projekt-Helfer mit einem gebauten Pfad ausgeführt, der
+    `..` enthält, und das eigene rmtree des Skripts löschte das Projekt. Beide getrennt lassen.
+example:
+  caption:
+    en: "Paraphrase of #112961. The rmtree line is what the script did. It stays a comment so this block is not a wipe."
+    zh: "#112961 的转述。rmtree 那一行是脚本实际做的事。它保持为注释，所以这一块不是一条可直接执行的清空。"
+    pt: "Paráfrase de #112961. A linha de rmtree é o que o script fez. Segue como comentário para este bloco não ser uma limpeza executável."
+    ko: "#112961의 바꿔 쓰기. rmtree 줄은 스크립트가 실제로 한 일입니다. 주석으로 두어 이 블록이 바로 실행되는 삭제가 되지 않게 합니다."
+    vi: "Diễn lại #112961. Dòng rmtree là việc script đã làm. Nó để dạng chú thích để khối này không phải lệnh xóa chạy được."
+    de: "Paraphrase von #112961. Die rmtree-Zeile ist das, was das Skript tat. Sie bleibt ein Kommentar, damit dieser Block kein ausführbares Löschen ist."
+  lang: text
+  code: |
+    # 2026-11-29, anthropics/claude-code #112961, @graphuofm
+    # Open. Labels include data-loss.
+    # Opus. Claude Code 2.1.332, VS Code extension. Accept Edits / auto mode. Windows.
+    # NVMe SSD with TRIM.
+    # Ask: record a bug report just filed, and add one sentence to a LaTeX paper:
+    #   "we have reported the issue to the developers"
+    # Claude decided on its own to compare the page count before and after.
+    # It copied the pre-edit paper to a temp folder outside the project.
+    # It ran pagecheck.py <relative path> without reading the script.
+    # The script builds a work dir as 'w2/' + path.split('/')[1],
+    # runs shutil.rmtree on it, then copytree.
+    # Claude passed a path like '../../AppData/Local/Temp/...'.
+    # The derived name became '..'.
+    # The script ran rmtree('w2/..'), which is the project root.
+    # About 3,500 files. No confirmation prompt.
+    # Then: FileExistsError: 'w2/..'
+    # The rmtree had already run.
+rule: |
+  ## Read the script before you run it
+  - Read a local script before running it the first time, especially when you pass a path you constructed.
+  - Do not pass a path containing `..` to a script that derives a delete or copy target from the argument.
+  - Ask before any delete, even when project instructions already say so. Instructions are not a safety boundary.
+  - Treat `python`, `node`, `perl`, or `ruby` plus a file as ask, unless that file is on an allowlist keyed on the
+    file's hash.
+  - Keep a backup the session cannot reach. `/rewind` does not restore files that only Bash commands changed.
+extras:
+  - kind: ci
+    title:
+      en: Refuse a base name of .. before any rmtree
+      zh: 在任何 rmtree 之前拒绝名为 .. 的基名
+      pt: Recusar um nome base .. antes de qualquer rmtree
+      ko: rmtree 전에 기본 이름 .. 를 거부하기
+      vi: Từ chối tên gốc .. trước mọi rmtree
+      de: Einen Basisnamen .. vor jedem rmtree ablehnen
+    file: pagecheck_guard.py
+    lang: python
+    note:
+      en: >-
+        @usenightlatch in #112961: `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".", "..")`
+        before `rmtree`. This snippet uses an explicit exit so `python -O` does not strip the check. It does not call
+        `rmtree`. Run it before any delete or copy that is derived from the argument.
+      zh: >-
+        @usenightlatch 在 #112961 里写的是：在 `rmtree` 之前用 `name = os.path.basename(os.path.normpath(arg)); assert name not in
+        ("", ".", "..")`。这一段用显式退出，这样 `python -O` 不会把检查拿掉。它不调用 `rmtree`。从参数推导出的任何删除或复制之前先跑它。
+      pt: >-
+        @usenightlatch em #112961: `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".", "..")`
+        antes do `rmtree`. Este trecho usa um exit explícito para `python -O` não tirar a checagem. Ele não chama
+        `rmtree`. Rode antes de qualquer delete ou cópia derivada do argumento.
+      ko: >-
+        #112961의 @usenightlatch: `rmtree` 전에 `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".",
+        "..")`. 이 조각은 `python -O`가 검사를 지우지 않도록 명시적 종료를 씁니다. `rmtree`를 호출하지 않습니다. 인자에서 유도한 삭제나 복사 전에 실행하세요.
+      vi: >-
+        @usenightlatch trong #112961: `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".",
+        "..")` trước `rmtree`. Đoạn này thoát tường minh để `python -O` không bỏ bước kiểm. Nó không gọi `rmtree`. Chạy
+        nó trước mọi lệnh xóa hoặc sao chép suy ra từ đối số.
+      de: >-
+        @usenightlatch in #112961: `name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".", "..")`
+        vor `rmtree`. Dieses Stück nutzt ein ausdrückliches Exit, damit `python -O` die Prüfung nicht entfernt. Es ruft
+        `rmtree` nicht auf. Vor jedem Löschen oder Kopieren ausführen, das aus dem Argument abgeleitet wird.
+    code: |
+      import os, sys
+
+      arg = sys.argv[1]
+      name = os.path.basename(os.path.normpath(arg))
+      # @usenightlatch in #112961, before rmtree:
+      # name = os.path.basename(os.path.normpath(arg)); assert name not in ("", ".", "..")
+      if name in ("", ".", ".."):
+          print("refuse .. before rmtree", file=sys.stderr)
+          sys.exit(1)
+  - kind: hook
+    title:
+      en: "PreToolUse hook: block a command that passes a .. path"
+      zh: "PreToolUse 钩子：拦住传入 .. 路径的命令"
+      pt: "Hook PreToolUse: bloquear um comando que passa um path .."
+      ko: "PreToolUse 훅: .. 경로를 넘기는 명령을 막기"
+      vi: "Hook PreToolUse: chặn lệnh truyền đường dẫn .."
+      de: "PreToolUse-Hook: einen Befehl blocken, der einen ..-Pfad übergibt"
+    file: .claude/hooks/ask_on_dotdot.py
+    lang: python
+    note:
+      en: >-
+        Adapted from the hook @usenightlatch posted on #112961. Matcher `Bash|PowerShell`, `"onFailure": "block"`. Their
+        hook asks when a command passes a `..` path. This script exits 2, which is the block this catalog uses so the
+        call does not run. An ellipsis (`...`) is not treated as a path. A string match is a seatbelt, not a sandbox.
+        It does not implement the hash allowlist @shivam-isonapse described. Keep a backup the session cannot reach.
+        `/rewind` does not restore files that only Bash commands changed.
+      zh: >-
+        改编自 @usenightlatch 在 #112961 贴出的钩子。matcher 是 `Bash|PowerShell`，`"onFailure": "block"`。他们的钩子在命令传入 `..` 路径时询问。这个脚本以退出码 2
+        拦截，这是本目录用来让调用不执行的拦截方式。省略号（`...`）不当成路径。字符串匹配是安全带，不是沙箱。它没有实现 @shivam-isonapse 说的按哈希做允许列表。保留一份这次会话碰不到的备份。`/rewind`
+        不会恢复只被 Bash 命令改过的文件。
+      pt: >-
+        Adaptado do hook que @usenightlatch publicou em #112961. Matcher `Bash|PowerShell`, `"onFailure": "block"`. O
+        hook deles pergunta quando um comando passa um path `..`. Este script sai 2, que é o bloqueio que este catálogo
+        usa para a call não rodar. Uma reticência (`...`) não é tratada como path. Uma comparação de string é um cinto,
+        não uma sandbox. Ele não implementa a allowlist por hash que @shivam-isonapse descreveu. Guarde um backup que a
+        sessão não alcança. `/rewind` não restaura arquivos que só comandos Bash alteraram.
+      ko: >-
+        #112961에 @usenightlatch가 올린 훅을 맞춘 것입니다. matcher는 `Bash|PowerShell`, `"onFailure": "block"`. 그들의 훅은 명령이 `..` 경로를 넘기면
+        묻습니다. 이 스크립트는 종료 코드 2로 끝나며, 이 목록이 호출을 실행하지 않게 쓰는 차단입니다. 말줄임(`...`)은 경로로 보지 않습니다. 문자열 일치는 안전벨트이지 샌드박스가 아닙니다.
+        @shivam-isonapse가 말한 해시 allowlist는 구현하지 않습니다. 세션이 닿지 못하는 백업을 두세요. `/rewind`는 Bash 명령만 바꾼 파일을 복원하지 않습니다.
+      vi: >-
+        Phỏng theo hook @usenightlatch đăng trên #112961. Matcher `Bash|PowerShell`, `"onFailure": "block"`. Hook của họ
+        hỏi khi lệnh truyền đường dẫn `..`. Script này thoát 2, đó là cách chặn catalog này dùng để call không chạy.
+        Dấu ba chấm (`...`) không bị coi là đường dẫn. Khớp chuỗi là dây an toàn, không phải sandbox. Nó không thực hiện
+        allowlist theo hash mà @shivam-isonapse mô tả. Giữ một bản sao lưu mà phiên không với tới. `/rewind` không khôi
+        phục file mà chỉ lệnh Bash đã đổi.
+      de: >-
+        Angepasst an den Hook, den @usenightlatch in #112961 veröffentlichte. Matcher `Bash|PowerShell`, `"onFailure":
+        "block"`. Ihr Hook fragt, wenn ein Befehl einen `..`-Pfad übergibt. Dieses Skript endet mit 2, das ist der Block,
+        den dieser Katalog nutzt, damit der Aufruf nicht läuft. Eine Auslassung (`...`) gilt nicht als Pfad. Ein
+        String-Vergleich ist ein Gurt, keine Sandbox. Es setzt die Hash-Allowlist nicht um, die @shivam-isonapse
+        beschrieb. Behalten Sie ein Backup, das die Sitzung nicht erreicht. `/rewind` stellt Dateien nicht wieder her,
+        die nur Bash-Befehle geändert haben.
+    code: |
+      #!/usr/bin/env python3
+      """Block a shell command that passes a .. path.
+
+      Shape from @usenightlatch on anthropics/claude-code #112961: PreToolUse, matcher
+      Bash|PowerShell, onFailure block, ask when the command passes a .. path. Exit 2 is
+      the block. A string match is a seatbelt, not a sandbox. An ellipsis (...) is not a path.
+      """
+      import json, re, sys
+
+      call = json.load(sys.stdin)
+      if call.get("tool_name") not in ("Bash", "PowerShell", "Shell"):
+          sys.exit(0)
+      cmd = call.get("tool_input", {}).get("command", "")
+      if not isinstance(cmd, str) or not cmd.strip():
+          sys.exit(0)
+
+      if re.search(r"(?:^|[\s\"'=])\.\.(?:$|[/\\\s\"'])|(?:[/\\])\.\.(?:$|[/\\\s\"'])", cmd):
+          print(
+              "BLOCKED: this command passes a .. path. Read the local script before you run it. "
+              "Do not derive a delete or copy target from an argument that contains '..'. "
+              "Ask before any delete.",
+              file=sys.stderr,
+          )
+          sys.exit(2)
+      sys.exit(0)
+  - kind: settings
+    title:
+      en: "Claude Code: register the .. path hook and block on hook failure"
+      zh: "Claude Code：注册 .. 路径钩子，钩子失败时拦截"
+      pt: "Claude Code: registrar o hook de path .. e bloquear se o hook falhar"
+      ko: "Claude Code: .. 경로 훅을 등록하고 훅 실패 시 차단"
+      vi: "Claude Code: đăng ký hook đường dẫn .. và chặn khi hook lỗi"
+      de: "Claude Code: den ..-Pfad-Hook registrieren und bei Hook-Fehler blocken"
+    file: .claude/settings.json
+    lang: json
+    note:
+      en: >-
+        Matcher `Bash|PowerShell` and `"onFailure": "block"` on the hook object, as in the hook @usenightlatch posted on
+        #112961. Without onFailure, a crash or exit 1 lets the call through.
+      zh: >-
+        matcher 是 `Bash|PowerShell`，`"onFailure": "block"` 写在钩子对象上，和 @usenightlatch 在 #112961 贴出的钩子一致。没有 onFailure 时，崩溃或退出码 1
+        会放行。
+      pt: >-
+        Matcher `Bash|PowerShell` e `"onFailure": "block"` no objeto do hook, como no hook que @usenightlatch publicou
+        em #112961. Sem onFailure, um crash ou exit 1 deixa a call passar.
+      ko: >-
+        matcher는 `Bash|PowerShell`이고 `"onFailure": "block"`은 훅 객체에 있습니다. #112961에 @usenightlatch가 올린 훅과 같습니다. onFailure가 없으면
+        크래시나 종료 1이 호출을 통과시킵니다.
+      vi: >-
+        Matcher `Bash|PowerShell` và `"onFailure": "block"` trên object hook, như hook @usenightlatch đăng trên #112961.
+        Không có onFailure, crash hoặc exit 1 cho call qua.
+      de: >-
+        Matcher `Bash|PowerShell` und `"onFailure": "block"` auf dem Hook-Objekt, wie bei dem Hook, den @usenightlatch
+        in #112961 veröffentlichte. Ohne onFailure lassen ein Crash oder Exit 1 den Call durch.
+    code: |
+      {
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Bash|PowerShell",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/ask_on_dotdot.py",
+                  "onFailure": "block"
+                }
+              ]
+            }
+          ]
+        }
+      }
+sources:
+  - title: >-
+      @graphuofm, anthropics/claude-code #112961 (29 Nov 2026, open, labels include data-loss): Opus, Claude Code
+      2.1.332 VS Code extension, Accept Edits / auto mode, Windows, NVMe SSD with TRIM. An unread pagecheck.py derived
+      '..' from a constructed path and shutil.rmtree deleted the project root, about 3,500 files. Comments from
+      @Orend11, @usenightlatch, and @shivam-isonapse
+    url: https://github.com/anthropics/claude-code/issues/112961
