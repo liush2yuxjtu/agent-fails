@@ -8,8 +8,8 @@ import { NewsletterForm } from "@/components/NewsletterForm";
 import { RecorderPlane } from "@/components/RecorderPlane";
 import { CAT_RAIL, frameIndex } from "@/components/Badges";
 
-/** Lead pattern of content/newsletter/2026-w49.md, the latest weekly batch in the repo. */
-const WEEK_PIN_SLUG = "skipped-runner-wiped-the-drive";
+/** Lead pattern of content/newsletter/2026-w50.md, the latest weekly batch in the repo. */
+const WEEK_PIN_SLUG = "revert-this-chat-wiped-the-worktree";
 
 /**
  * Render the localized catalog, featured recorder, this-week pin, search, and newsletter signup.

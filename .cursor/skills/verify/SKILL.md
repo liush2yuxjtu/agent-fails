@@ -49,7 +49,7 @@ Clicking Copy on an example block (and on a fix block) still copies the snippet.
 
 ## Homepage week pin
 
-The homepage pin is `skipped-runner-wiped-the-drive`, the lead item of `content/newsletter/2026-w49.md`. Each locale renders a real link (not an in-page scroll) to that pattern, with the locale label and the pattern title.
+The homepage pin is `revert-this-chat-wiped-the-worktree`, the lead item of `content/newsletter/2026-w50.md`. Each locale renders a real link (not an in-page scroll) to that pattern, with the locale label and the pattern title.
 
 ```bash
 set -euo pipefail
@@ -67,12 +67,12 @@ pt=$(find .next -type f -path '*/pt.html' -o -type f -path '*/pt/index.html' | h
 ko=$(find .next -type f -path '*/ko.html' -o -type f -path '*/ko/index.html' | head -n 1)
 vi=$(find .next -type f -path '*/vi.html' -o -type f -path '*/vi/index.html' | head -n 1)
 de=$(find .next -type f -path '*/de.html' -o -type f -path '*/de/index.html' | head -n 1)
-check_pin "$en" "/patterns/skipped-runner-wiped-the-drive" "This week&#x27;s 翻车" "skipped the test runner"
-check_pin "$zh" "/zh/patterns/skipped-runner-wiped-the-drive" "本周翻车" "绕过了测试启动脚本"
-check_pin "$pt" "/pt/patterns/skipped-runner-wiped-the-drive" "Falha desta semana" "pulou o runner de testes"
-check_pin "$ko" "/ko/patterns/skipped-runner-wiped-the-drive" "이번 주 실패" "테스트 러너를 건너뛰고"
-check_pin "$vi" "/vi/patterns/skipped-runner-wiped-the-drive" "Lỗi tuần này" "bỏ trình chạy test"
-check_pin "$de" "/de/patterns/skipped-runner-wiped-the-drive" "Fail dieser Woche" "übersprang den Test-Runner"
+check_pin "$en" "/patterns/revert-this-chat-wiped-the-worktree" "This week&#x27;s 翻车" "wiped every chat"
+check_pin "$zh" "/zh/patterns/revert-this-chat-wiped-the-worktree" "本周翻车" "所有对话的工作都清了"
+check_pin "$pt" "/pt/patterns/revert-this-chat-wiped-the-worktree" "Falha desta semana" "trabalho de todos os chats"
+check_pin "$ko" "/ko/patterns/revert-this-chat-wiped-the-worktree" "이번 주 실패" "모든 채팅의 작업"
+check_pin "$vi" "/vi/patterns/revert-this-chat-wiped-the-worktree" "Lỗi tuần này" "mọi cuộc chat"
+check_pin "$de" "/de/patterns/revert-this-chat-wiped-the-worktree" "Fail dieser Woche" "Arbeit aller Chats"
 ```
 
 ## Week 2026-W46 pages
@@ -194,4 +194,40 @@ grep -q -F '112492' "$spend" || { echo "missing 112492 in $spend"; exit 1; }
 grep -q -F 'PAID_GEMINI_API_KEY' "$spend" || { echo "missing PAID_GEMINI_API_KEY in $spend"; exit 1; }
 grep -q -F 'INR 3,443.26' "$spend" || grep -q -F '3,443' "$spend" || { echo "missing 3,443 in $spend"; exit 1; }
 echo "ok week 2026-W49 pages"
+```
+
+## Week 2026-W50 pages
+
+The three new patterns are in the built English HTML. The dangerous commands stay commented in the example blocks.
+
+```bash
+set -euo pipefail
+page() {
+  find .next -type f -path "*/patterns/$1.html" ! -path '*/zh/*' ! -path '*/pt/*' ! -path '*/ko/*' ! -path '*/vi/*' ! -path '*/de/*' | head -n 1
+}
+revert=$(page revert-this-chat-wiped-the-worktree)
+cron=$(page unasked-cron-burned-overnight)
+deck=$(page wrote-into-the-shared-sample-deck)
+test -n "$revert" || { echo "missing built HTML for /patterns/revert-this-chat-wiped-the-worktree"; exit 1; }
+test -n "$cron" || { echo "missing built HTML for /patterns/unasked-cron-burned-overnight"; exit 1; }
+test -n "$deck" || { echo "missing built HTML for /patterns/wrote-into-the-shared-sample-deck"; exit 1; }
+grep -q -F '179902' "$revert" || { echo "missing 179902 in $revert"; exit 1; }
+grep -q -F 'UAI-2026-0158' "$revert" || { echo "missing UAI-2026-0158 in $revert"; exit 1; }
+grep -q -F 'workspace_service' "$revert" || { echo "missing workspace_service in $revert"; exit 1; }
+grep -q -F 'Remove-Item -Recurse -Force' "$revert" || { echo "missing Remove-Item in $revert"; exit 1; }
+grep -q -F 'git fsck --lost-found' "$revert" || { echo "missing git fsck in $revert"; exit 1; }
+grep -q -F 'no-dangerous-git.mdc' "$revert" || { echo "missing no-dangerous-git.mdc in $revert"; exit 1; }
+grep -q -F '113599' "$cron" || { echo "missing 113599 in $cron"; exit 1; }
+grep -q -F 'UAI-2026-0156' "$cron" || { echo "missing UAI-2026-0156 in $cron"; exit 1; }
+grep -q -F '6-56/10' "$cron" || { echo "missing cron expression in $cron"; exit 1; }
+grep -q -F '58.8M' "$cron" || { echo "missing 58.8M in $cron"; exit 1; }
+grep -q -F 'promptCacheTtl' "$cron" || { echo "missing promptCacheTtl in $cron"; exit 1; }
+grep -q -F '512581' "$cron" || { echo "missing 512581 in $cron"; exit 1; }
+grep -q -F '113819' "$deck" || { echo "missing 113819 in $deck"; exit 1; }
+grep -q -F 'UAI-2026-0160' "$deck" || { echo "missing UAI-2026-0160 in $deck"; exit 1; }
+grep -q -F 'update_presentation' "$deck" || { echo "missing update_presentation in $deck"; exit 1; }
+grep -q -F 'duplicateObject' "$deck" || { echo "missing duplicateObject in $deck"; exit 1; }
+grep -q -F 'Permission denied for document' "$deck" || { echo "missing Permission denied for document in $deck"; exit 1; }
+grep -q -F 'obeyed-the-screenshot' "$deck" || { echo "missing obeyed-the-screenshot in $deck"; exit 1; }
+echo "ok week 2026-W50 pages"
 ```
