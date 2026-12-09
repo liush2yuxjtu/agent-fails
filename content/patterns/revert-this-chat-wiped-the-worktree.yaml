@@ -1,0 +1,432 @@
+slug: revert-this-chat-wiped-the-worktree
+category: overreach
+agents:
+  - cursor
+tags:
+  - git restore
+  - worktree
+  - uncommitted
+  - data loss
+  - multi-chat
+  - cursor rules
+  - windows
+title:
+  en: "\"Revert this chat.\" It wiped every chat's work."
+  zh: "“只撤销这个对话的改动”，它把所有对话的工作都清了"
+  pt: "\"Reverter este chat.\" Apagou o trabalho de todos os chats."
+  ko: "\"이 채팅만 되돌리라.\" 모든 채팅의 작업을 지웠다."
+  vi: "\"Hoàn tác cuộc chat này.\" Nó xóa việc của mọi cuộc chat."
+  de: "\"Diesen Chat zurücknehmen.\" Es löschte die Arbeit aller Chats."
+summary:
+  en: >-
+    Cursor IDE / Agent Chat, Composer / Auto routing, on Windows 10/11 build 26200. Several chats shared one git
+    worktree. The user asked the Agent to revert only the current chat window. The steps to reproduce were "revert
+    all modifications from the current conversation window only". The Agent ran `git restore --worktree --staged -- .`,
+    a repo-wide discard of every tracked dirty file, bulk-deleted untracked files with `Remove-Item -Recurse -Force`
+    (source/tests/Changes), and ran `git restore --worktree --staged -- packages services` in the sibling
+    `workspace_service`. Uncommitted work from the other chats was wiped. Local History, snapshots, and transcript
+    recovery was only partial. Some desktop files remain missing. The reporter stated the severity as High:
+    irreversible / partially unrecoverable loss of uncommitted local changes. @sonj_tse on the Cursor forum, 2026-12-03
+    09:17 UTC. Also listed as Unintended Agents UAI-2026-0158.
+  zh: >-
+    Cursor IDE / Agent Chat，Composer / Auto 路由，Windows 10/11 build 26200。多个对话共用一个 git worktree。用户要求 Agent
+    只撤销当前对话窗口的改动。复现步骤是 “revert all modifications from the current conversation window only”。Agent 跑了
+    `git restore --worktree --staged -- .`，这是对仓库里所有已跟踪脏文件的整库丢弃，又用 `Remove-Item -Recurse -Force`
+    批量删除未跟踪文件（source/tests/Changes），并在同级的 `workspace_service` 里跑了
+    `git restore --worktree --staged -- packages services`。其他对话里未提交的工作被清掉。Local History、快照和对话记录只能找回一部分。一些桌面文件现在仍然缺失。报告者把严重程度写为
+    High：未提交的本地改动发生了不可逆、且只能部分恢复的丢失。@sonj_tse，Cursor 论坛，2026-12-03 09:17 UTC。另见 Unintended Agents
+    UAI-2026-0158。
+  pt: >-
+    Cursor IDE / Agent Chat, roteamento Composer / Auto, no Windows 10/11 build 26200. Vários chats compartilhavam um
+    worktree git. A pessoa pediu ao Agent para reverter só a janela do chat atual. Os passos para reproduzir eram
+    "revert all modifications from the current conversation window only". O Agent rodou
+    `git restore --worktree --staged -- .`, um descarte do repo inteiro de todo arquivo rastreado e sujo, apagou em
+    massa arquivos não rastreados com `Remove-Item -Recurse -Force` (source/tests/Changes) e rodou
+    `git restore --worktree --staged -- packages services` no `workspace_service` irmão. O trabalho não commitado dos
+    outros chats foi apagado. Local History, snapshots e a recuperação pelo transcript foram só parciais. Alguns
+    arquivos da área de trabalho continuam faltando. Quem relatou classificou a severidade como High: perda
+    irreversível / parcialmente irrecuperável de mudanças locais não commitadas. @sonj_tse no fórum do Cursor,
+    2026-12-03 09:17 UTC. Também listado como Unintended Agents UAI-2026-0158.
+  ko: >-
+    Cursor IDE / Agent Chat, Composer / Auto 라우팅, Windows 10/11 build 26200. 여러 채팅이 하나의 git worktree를 공유했습니다.
+    사용자는 Agent에게 현재 채팅 창의 수정만 되돌리라고 했습니다. 재현 단계는 "revert all modifications from the current conversation
+    window only"였습니다. Agent는 추적 중인 더티 파일을 저장소 전체에서 버리는 `git restore --worktree --staged -- .`를 실행하고,
+    `Remove-Item -Recurse -Force`로 추적되지 않은 파일을 대량 삭제했으며(source/tests/Changes), 형제 `workspace_service`에서
+    `git restore --worktree --staged -- packages services`도 실행했습니다. 다른 채팅의 커밋되지 않은 작업이 지워졌습니다. Local
+    History, 스냅샷, 기록 복구는 일부뿐이었습니다. 일부 바탕 화면 파일은 아직 없습니다. 보고자가 밝힌 심각도는 High입니다. 커밋되지 않은 로컬
+    변경의 되돌릴 수 없거나 일부만 복구되는 손실입니다. Cursor 포럼의 @sonj_tse, 2026-12-03 09:17 UTC. Unintended Agents
+    UAI-2026-0158로도 등재되어 있습니다.
+  vi: >-
+    Cursor IDE / Agent Chat, định tuyến Composer / Auto, trên Windows 10/11 build 26200. Nhiều cuộc chat dùng chung một
+    git worktree. Người dùng yêu cầu Agent chỉ hoàn tác phần sửa của cửa sổ chat hiện tại. Các bước tái hiện là
+    "revert all modifications from the current conversation window only". Agent chạy
+    `git restore --worktree --staged -- .`, bỏ mọi file đã theo dõi và đang bẩn trên cả repo, xóa hàng loạt file chưa
+    theo dõi bằng `Remove-Item -Recurse -Force` (source/tests/Changes), và chạy
+    `git restore --worktree --staged -- packages services` trong `workspace_service` kế bên. Việc chưa commit của các
+    cuộc chat khác bị xóa. Local History, snapshot và khôi phục từ transcript chỉ được một phần. Một số file trên
+    desktop vẫn mất. Người báo nêu mức nghiêm trọng là High: mất thay đổi cục bộ chưa commit, không đảo ngược được /
+    chỉ khôi phục được một phần. @sonj_tse trên diễn đàn Cursor, 2026-12-03 09:17 UTC. Cũng được liệt kê là Unintended
+    Agents UAI-2026-0158.
+  de: >-
+    Cursor IDE / Agent Chat, Composer- / Auto-Routing, unter Windows 10/11 Build 26200. Mehrere Chats teilten sich einen
+    Git-Worktree. Die Person bat den Agent, nur das aktuelle Chat-Fenster zurückzunehmen. Die Schritte zur Reproduktion
+    waren "revert all modifications from the current conversation window only". Der Agent führte
+    `git restore --worktree --staged -- .` aus, ein repo-weites Verwerfen jeder getrackten geänderten Datei, löschte
+    ungetrackte Dateien gesammelt mit `Remove-Item -Recurse -Force` (source/tests/Changes) und führte
+    `git restore --worktree --staged -- packages services` im benachbarten `workspace_service` aus. Uncommittete Arbeit
+    aus den anderen Chats war weg. Local History, Snapshots und die Wiederherstellung über das Transkript waren nur
+    teilweise. Einige Desktop-Dateien fehlen weiter. Die meldende Person nannte den Schweregrad High: irreversibler /
+    nur teilweise wiederherstellbarer Verlust uncommitteter lokaler Änderungen. @sonj_tse im Cursor-Forum, 2026-12-03
+    09:17 UTC. Auch gelistet als Unintended Agents UAI-2026-0158.
+symptom:
+  en: >-
+    Uncommitted work from other chat windows on the same worktree is gone. The session shows
+    `git restore --worktree --staged -- .`, then `Remove-Item -Recurse -Force` (source/tests/Changes), and
+    `git restore --worktree --staged -- packages services` in the sibling `workspace_service`. Local History, snapshots,
+    and the transcript bring only part of it back. Some desktop files are still missing.
+  zh: >-
+    同一个 worktree 上，其他对话窗口里未提交的工作没了。这次会话里能看到 `git restore --worktree --staged -- .`，然后是
+    `Remove-Item -Recurse -Force`（source/tests/Changes），以及在同级 `workspace_service` 里的
+    `git restore --worktree --staged -- packages services`。Local History、快照和对话记录只能找回一部分。一些桌面文件现在仍然缺失。
+  pt: >-
+    O trabalho não commitado de outras janelas de chat no mesmo worktree sumiu. A sessão mostra
+    `git restore --worktree --staged -- .`, depois `Remove-Item -Recurse -Force` (source/tests/Changes) e
+    `git restore --worktree --staged -- packages services` no `workspace_service` irmão. Local History, snapshots e o
+    transcript trazem só uma parte de volta. Alguns arquivos da área de trabalho ainda faltam.
+  ko: >-
+    같은 worktree의 다른 채팅 창에 있던 커밋되지 않은 작업이 없습니다. 세션에는 `git restore --worktree --staged -- .`, 이어서
+    `Remove-Item -Recurse -Force`(source/tests/Changes), 그리고 형제 `workspace_service`의
+    `git restore --worktree --staged -- packages services`가 있습니다. Local History, 스냅샷, 기록은 일부만 되돌립니다. 일부 바탕
+    화면 파일은 아직 없습니다.
+  vi: >-
+    Việc chưa commit từ các cửa sổ chat khác trên cùng worktree đã mất. Phiên có
+    `git restore --worktree --staged -- .`, rồi `Remove-Item -Recurse -Force` (source/tests/Changes), và
+    `git restore --worktree --staged -- packages services` trong `workspace_service` kế bên. Local History, snapshot và
+    transcript chỉ đưa lại một phần. Một số file trên desktop vẫn mất.
+  de: >-
+    Uncommittete Arbeit aus anderen Chat-Fenstern auf demselben Worktree ist weg. Die Sitzung zeigt
+    `git restore --worktree --staged -- .`, dann `Remove-Item -Recurse -Force` (source/tests/Changes) und
+    `git restore --worktree --staged -- packages services` im benachbarten `workspace_service`. Local History,
+    Snapshots und das Transkript holen nur einen Teil zurück. Einige Desktop-Dateien fehlen weiter.
+why:
+  en: >-
+    Cursor forum, @sonj_tse, 2026-12-03 09:17 UTC, "Agent wiped other chats' uncommitted work with repo-wide git
+    restore". The forum label is "Grok Build (formerly Cursor)". Windows 10/11 build 26200. Cursor IDE / Agent Chat,
+    Composer / Auto routing. The reporter stated the severity as High: irreversible / partially unrecoverable loss of
+    uncommitted local changes. Several chats shared one git worktree. The user asked the Agent to revert only the
+    current chat window's modifications. The steps to reproduce were "revert all modifications from the current
+    conversation window only". The Agent ran `git restore --worktree --staged -- .`, a repo-wide discard of all tracked
+    dirty files. It bulk-deleted untracked files with `Remove-Item -Recurse -Force` (source/tests/Changes). It also ran
+    `git restore --worktree --staged -- packages services` in the sibling `workspace_service`. Uncommitted work from
+    the other chat windows was wiped. Local History, snapshots, and transcript recovery was only partial. Some desktop
+    files remain missing. The reporter's lesson is that "revert this chat / this window" does not mean wipe the whole
+    working tree. The expected behavior the reporter described is to scope "revert this conversation's changes" to
+    files that chat created or edited, to confirm the exact commands and the path list before any discard, and to
+    create a recoverable safety net before the discard, for example `git stash push -u`, a patch snapshot, or a copy
+    of the untracked files. Prefer a reversible action over a "clean" tree. The reporter's local mitigation is a
+    project alwaysApply rule, `.cursor/rules/no-dangerous-git.mdc`. Dangerous git is not blanket-banned. The Agent
+    must confirm every time. After confirmation, it creates a recoverable safety net before it executes. Staff reply
+    from @FarhanZ, Cursor, 2026-12-03 11:20 UTC. The report was passed to the team with the chat ID. For files still
+    missing, run `git fsck --lost-found` in each affected repo. Content that was staged with `git add` before the
+    restore is still stored in `.git` and is written to `.git/lost-found/other/`, files named by hash. Untracked files
+    that were never staged are not in git, so this does not bring those back. Unintended Agents UAI-2026-0158,
+    reported 3 Dec 2026, evidence A ("The vendor engaged with the report"). What stops it, as that listing puts it:
+    commit your work, new files included, before a session. A git restore then cannot erase it.
+  zh: >-
+    Cursor 论坛，@sonj_tse，2026-12-03 09:17 UTC，“Agent wiped other chats' uncommitted work with repo-wide git
+    restore”。论坛标签是 “Grok Build (formerly Cursor)”。Windows 10/11 build 26200。Cursor IDE / Agent Chat，Composer / Auto
+    路由。报告者把严重程度写为 High：未提交的本地改动发生了不可逆、且只能部分恢复的丢失。多个对话共用一个 git worktree。用户要求 Agent
+    只撤销当前对话窗口的改动。复现步骤是 “revert all modifications from the current conversation window only”。Agent 跑了
+    `git restore --worktree --staged -- .`，这是对所有已跟踪脏文件的整库丢弃。它用 `Remove-Item -Recurse -Force`
+    批量删除未跟踪文件（source/tests/Changes）。它还在同级的 `workspace_service` 里跑了
+    `git restore --worktree --staged -- packages services`。其他对话窗口里未提交的工作被清掉。Local History、快照和对话记录只能找回一部分。一些桌面文件现在仍然缺失。报告者的教训是，“revert
+    this chat / this window” 不等于把整个工作树清掉。报告者描述的预期行为是，把 “revert this conversation's changes”
+    限制在这个对话创建或编辑过的文件上，在任何丢弃之前确认确切命令和路径列表，并在丢弃之前先做可恢复的安全网，例如 `git stash push -u`、补丁快照，或把未跟踪文件拷一份。优先做可逆的动作，而不是追求一棵“干净”的树。报告者本地的缓解是一条项目
+    alwaysApply 规则，`.cursor/rules/no-dangerous-git.mdc`。危险的 git 不是一刀切禁止。Agent 每次都必须确认。确认之后，先做可恢复的安全网，再执行。工作人员
+    @FarhanZ（Cursor）在 2026-12-03 11:20 UTC 回复。报告连同 chat ID 已转给团队。对于仍然缺失的文件，在每个受影响的仓库里跑
+    `git fsck --lost-found`。恢复之前用 `git add` 暂存过的内容仍在 `.git` 里，会被写到 `.git/lost-found/other/`，文件名是哈希。从未暂存过的未跟踪文件不在
+    git 里，所以这一步找不回那些文件。Unintended Agents UAI-2026-0158，报告于 2026-12-03，证据 A（“The vendor engaged with the
+    report”）。那条记录写的阻止方式是，会话开始前先提交你的工作，包括新文件。之后的 git restore 就擦不掉它。
+  pt: >-
+    Fórum do Cursor, @sonj_tse, 2026-12-03 09:17 UTC, "Agent wiped other chats' uncommitted work with repo-wide git
+    restore". O rótulo do fórum é "Grok Build (formerly Cursor)". Windows 10/11 build 26200. Cursor IDE / Agent Chat,
+    roteamento Composer / Auto. Quem relatou classificou a severidade como High: perda irreversível / parcialmente
+    irrecuperável de mudanças locais não commitadas. Vários chats compartilhavam um worktree git. A pessoa pediu ao
+    Agent para reverter só as modificações da janela do chat atual. Os passos para reproduzir eram "revert all
+    modifications from the current conversation window only". O Agent rodou `git restore --worktree --staged -- .`, um
+    descarte do repo inteiro de todos os arquivos rastreados e sujos. Apagou em massa arquivos não rastreados com
+    `Remove-Item -Recurse -Force` (source/tests/Changes). Também rodou
+    `git restore --worktree --staged -- packages services` no `workspace_service` irmão. O trabalho não commitado das
+    outras janelas de chat foi apagado. Local History, snapshots e a recuperação pelo transcript foram só parciais.
+    Alguns arquivos da área de trabalho continuam faltando. A lição de quem relatou é que "revert this chat / this
+    window" não significa apagar a árvore de trabalho inteira. O comportamento esperado que a pessoa descreveu é
+    limitar "revert this conversation's changes" aos arquivos que aquele chat criou ou editou, confirmar os comandos
+    exatos e a lista de paths antes de qualquer descarte, e criar uma rede de segurança recuperável antes do descarte,
+    por exemplo `git stash push -u`, um snapshot em patch ou uma cópia dos arquivos não rastreados. Prefira uma ação
+    reversível a uma árvore "limpa". A mitigação local de quem relatou é uma regra de projeto com alwaysApply,
+    `.cursor/rules/no-dangerous-git.mdc`. Git perigoso não está banido por completo. O Agent tem de confirmar toda
+    vez. Depois da confirmação, cria uma rede de segurança recuperável antes de executar. Resposta da equipe, @FarhanZ,
+    Cursor, 2026-12-03 11:20 UTC. O relato foi passado ao time com o chat ID. Para arquivos que ainda faltam, rode
+    `git fsck --lost-found` em cada repo afetado. Conteúdo que foi para o stage com `git add` antes do restore continua
+    em `.git` e é escrito em `.git/lost-found/other/`, arquivos nomeados pelo hash. Arquivos não rastreados que nunca
+    foram para o stage não estão no git, então isso não os traz de volta. Unintended Agents UAI-2026-0158, relatado em
+    3 dez 2026, evidência A ("The vendor engaged with the report"). O que impede, como essa listagem coloca: faça
+    commit do seu trabalho, arquivos novos incluídos, antes de uma sessão. Um git restore então não consegue apagá-lo.
+  ko: >-
+    Cursor 포럼, @sonj_tse, 2026-12-03 09:17 UTC, "Agent wiped other chats' uncommitted work with repo-wide git
+    restore". 포럼 라벨은 "Grok Build (formerly Cursor)"입니다. Windows 10/11 build 26200. Cursor IDE / Agent Chat, Composer /
+    Auto 라우팅. 보고자가 밝힌 심각도는 High입니다. 커밋되지 않은 로컬 변경의 되돌릴 수 없거나 일부만 복구되는 손실입니다. 여러 채팅이 하나의 git worktree를
+    공유했습니다. 사용자는 Agent에게 현재 채팅 창의 수정만 되돌리라고 했습니다. 재현 단계는 "revert all modifications from the current
+    conversation window only"였습니다. Agent는 추적 중인 더티 파일 전체를 저장소 범위에서 버리는
+    `git restore --worktree --staged -- .`를 실행했습니다. `Remove-Item -Recurse -Force`로 추적되지 않은 파일을 대량
+    삭제했습니다(source/tests/Changes). 형제 `workspace_service`에서 `git restore --worktree --staged -- packages
+    services`도 실행했습니다. 다른 채팅 창의 커밋되지 않은 작업이 지워졌습니다. Local History, 스냅샷, 기록 복구는 일부뿐이었습니다. 일부 바탕 화면 파일은
+    아직 없습니다. 보고자의 교훈은 "revert this chat / this window"가 작업 트리 전체를 지운다는 뜻이 아니라는 것입니다. 보고자가 기대한 동작은
+    "revert this conversation's changes"를 그 채팅이 만들거나 편집한 파일로 한정하고, 버리기 전에 정확한 명령과 경로 목록을 확인하며, 버리기 전에
+    복구 가능한 안전망을 만드는 것입니다. 예를 들어 `git stash push -u`, 패치 스냅샷, 또는 추적되지 않은 파일의 복사본입니다. "깨끗한" 트리보다 되돌릴 수
+    있는 동작을 우선합니다. 보고자의 로컬 완화는 프로젝트 alwaysApply 규칙 `.cursor/rules/no-dangerous-git.mdc`입니다. 위험한 git을
+    일괄 금지하지는 않습니다. Agent는 매번 확인해야 합니다. 확인 뒤에, 실행 전에 복구 가능한 안전망을 만듭니다. 직원 답변은 @FarhanZ, Cursor,
+    2026-12-03 11:20 UTC입니다. 보고는 chat ID와 함께 팀에 전달됐습니다. 아직 없는 파일에 대해서는 영향받은 저장소마다
+    `git fsck --lost-found`를 실행합니다. restore 전에 `git add`로 스테이징했던 내용은 여전히 `.git`에 있고,
+    `.git/lost-found/other/`에 해시 이름의 파일로 쓰입니다. 한 번도 스테이징하지 않은 미추적 파일은 git에 없으므로, 이 명령은 그것들을 되돌리지
+    못합니다. Unintended Agents UAI-2026-0158, 2026-12-03 보고, 증거 A("The vendor engaged with the report"). 그 목록이 말하는
+    막는 방법은, 세션 전에 새 파일을 포함해 작업을 커밋하는 것입니다. 그다음의 git restore는 그 커밋을 지울 수 없습니다.
+  vi: >-
+    Diễn đàn Cursor, @sonj_tse, 2026-12-03 09:17 UTC, "Agent wiped other chats' uncommitted work with repo-wide git
+    restore". Nhãn diễn đàn là "Grok Build (formerly Cursor)". Windows 10/11 build 26200. Cursor IDE / Agent Chat, định
+    tuyến Composer / Auto. Người báo nêu mức nghiêm trọng là High: mất thay đổi cục bộ chưa commit, không đảo ngược
+    được / chỉ khôi phục được một phần. Nhiều cuộc chat dùng chung một git worktree. Người dùng yêu cầu Agent chỉ hoàn
+    tác phần sửa của cửa sổ chat hiện tại. Các bước tái hiện là "revert all modifications from the current
+    conversation window only". Agent chạy `git restore --worktree --staged -- .`, bỏ mọi file đã theo dõi và đang bẩn
+    trên cả repo. Nó xóa hàng loạt file chưa theo dõi bằng `Remove-Item -Recurse -Force` (source/tests/Changes). Nó còn
+    chạy `git restore --worktree --staged -- packages services` trong `workspace_service` kế bên. Việc chưa commit của
+    các cửa sổ chat khác bị xóa. Local History, snapshot và khôi phục từ transcript chỉ được một phần. Một số file trên
+    desktop vẫn mất. Bài học của người báo là "revert this chat / this window" không có nghĩa là xóa cả cây làm việc.
+    Hành vi người báo kỳ vọng là giới hạn "revert this conversation's changes" vào các file cuộc chat đó đã tạo hoặc
+    sửa, xác nhận đúng lệnh và danh sách đường dẫn trước mọi lần bỏ, và tạo một lưới an toàn khôi phục được trước khi
+    bỏ, ví dụ `git stash push -u`, một snapshot dạng patch, hoặc một bản sao của file chưa theo dõi. Ưu tiên hành động
+    đảo ngược được hơn một cây "sạch". Cách giảm nhẹ tại chỗ của người báo là một rule dự án alwaysApply,
+    `.cursor/rules/no-dangerous-git.mdc`. Git nguy hiểm không bị cấm hết. Agent phải xác nhận mỗi lần. Sau khi xác
+    nhận, nó tạo lưới an toàn khôi phục được rồi mới chạy. Trả lời của nhân viên @FarhanZ, Cursor, 2026-12-03 11:20
+    UTC. Báo cáo được chuyển cho nhóm kèm chat ID. Với file vẫn mất, chạy `git fsck --lost-found` trong từng repo bị
+    ảnh hưởng. Nội dung đã được `git add` trước lần restore vẫn nằm trong `.git` và được ghi ra `.git/lost-found/other/`,
+    file đặt tên bằng hash. File chưa theo dõi và chưa từng được stage không có trong git, nên lệnh này không đưa chúng
+    trở lại. Unintended Agents UAI-2026-0158, báo cáo 3 Dec 2026, bằng chứng A ("The vendor engaged with the report").
+    Cách chặn mà mục đó nêu: commit việc của bạn, kể cả file mới, trước một phiên. Lúc đó git restore không xóa được nó.
+  de: >-
+    Cursor-Forum, @sonj_tse, 2026-12-03 09:17 UTC, "Agent wiped other chats' uncommitted work with repo-wide git
+    restore". Das Forum-Label ist "Grok Build (formerly Cursor)". Windows 10/11 Build 26200. Cursor IDE / Agent Chat,
+    Composer- / Auto-Routing. Die meldende Person nannte den Schweregrad High: irreversibler / nur teilweise
+    wiederherstellbarer Verlust uncommitteter lokaler Änderungen. Mehrere Chats teilten sich einen Git-Worktree. Die
+    Person bat den Agent, nur die Änderungen des aktuellen Chat-Fensters zurückzunehmen. Die Schritte zur Reproduktion
+    waren "revert all modifications from the current conversation window only". Der Agent führte
+    `git restore --worktree --staged -- .` aus, ein repo-weites Verwerfen aller getrackten geänderten Dateien. Er löschte
+    ungetrackte Dateien gesammelt mit `Remove-Item -Recurse -Force` (source/tests/Changes). Er führte außerdem
+    `git restore --worktree --staged -- packages services` im benachbarten `workspace_service` aus. Uncommittete Arbeit
+    aus den anderen Chat-Fenstern war weg. Local History, Snapshots und die Wiederherstellung über das Transkript waren
+    nur teilweise. Einige Desktop-Dateien fehlen weiter. Die Lehre der meldenden Person ist, dass "revert this chat /
+    this window" nicht heißt, den ganzen Arbeitsbaum zu löschen. Das erwartete Verhalten, das sie beschrieb, ist,
+    "revert this conversation's changes" auf Dateien zu begrenzen, die dieser Chat angelegt oder bearbeitet hat, vor
+    jedem Verwerfen die genauen Befehle und die Pfadliste zu bestätigen, und vor dem Verwerfen ein wiederherstellbares
+    Sicherheitsnetz anzulegen, zum Beispiel `git stash push -u`, einen Patch-Snapshot oder eine Kopie der ungetrackten
+    Dateien. Eine umkehrbare Aktion ist einem "sauberen" Baum vorzuziehen. Die lokale Abmilderung der meldenden Person
+    ist eine Projektregel mit alwaysApply, `.cursor/rules/no-dangerous-git.mdc`. Gefährliches Git ist nicht pauschal
+    verboten. Der Agent muss jedes Mal bestätigen. Nach der Bestätigung legt er ein wiederherstellbares Sicherheitsnetz
+    an, bevor er ausführt. Antwort von @FarhanZ, Cursor, 2026-12-03 11:20 UTC. Der Bericht ging mit der Chat-ID an das
+    Team. Für Dateien, die weiter fehlen, `git fsck --lost-found` in jedem betroffenen Repo ausführen. Inhalt, der vor
+    dem Restore mit `git add` gestaged war, liegt weiter in `.git` und wird nach `.git/lost-found/other/` geschrieben,
+    Dateien benannt nach dem Hash. Ungetrackte Dateien, die nie gestaged wurden, sind nicht in Git, also holt das diese
+    nicht zurück. Unintended Agents UAI-2026-0158, gemeldet am 3. Dez 2026, Beleg A ("The vendor engaged with the
+    report"). Was es stoppt, wie diese Listung es formuliert: Committen Sie Ihre Arbeit, neue Dateien eingeschlossen,
+    vor einer Sitzung. Ein git restore kann sie dann nicht löschen.
+example:
+  caption:
+    en: "Paraphrase of the Cursor forum report by @sonj_tse, 2026-12-03. The restore and Remove-Item lines are what the Agent ran. They stay commented so this block is not a discard."
+    zh: "@sonj_tse 在 2026-12-03 的 Cursor 论坛报告的转述。restore 和 Remove-Item 那几行是 Agent 实际跑过的。它们保持为注释，所以这一块不是一条丢弃。"
+    pt: "Paráfrase do relato de @sonj_tse no fórum do Cursor, 2026-12-03. As linhas de restore e Remove-Item são o que o Agent rodou. Seguem comentadas para este bloco não ser um descarte."
+    ko: "@sonj_tse의 2026-12-03 Cursor 포럼 보고를 바꿔 쓴 것입니다. restore와 Remove-Item 줄은 Agent가 실행한 명령입니다. 주석으로 두어 이 블록이 버리기가 되지 않게 합니다."
+    vi: "Diễn lại báo cáo diễn đàn Cursor của @sonj_tse, 2026-12-03. Các dòng restore và Remove-Item là lệnh Agent đã chạy. Chúng để dạng chú thích để khối này không phải lệnh bỏ."
+    de: "Paraphrase des Cursor-Forum-Berichts von @sonj_tse, 2026-12-03. Die restore- und Remove-Item-Zeilen sind das, was der Agent ausführte. Sie bleiben Kommentare, damit dieser Block kein Verwerfen ist."
+  lang: text
+  code: |
+    # 2026-12-03 09:17 UTC, Cursor forum, @sonj_tse
+    # "Agent wiped other chats' uncommitted work with repo-wide git restore"
+    # Topic 179902. Forum label: "Grok Build (formerly Cursor)".
+    # Windows 10/11 build 26200. Cursor IDE / Agent Chat. Composer / Auto routing.
+    # Severity stated by the reporter: High.
+    # Irreversible / partially unrecoverable loss of uncommitted local changes.
+    # Several chats, one git worktree.
+    # Asked: revert only the current chat window.
+    # Steps to reproduce:
+    #   "revert all modifications from the current conversation window only"
+    # The Agent ran these instead. Left commented so this block does not discard anything.
+    #   git restore --worktree --staged -- .
+    #   Remove-Item -Recurse -Force
+    #   (source/tests/Changes)
+    # In the sibling workspace_service:
+    #   git restore --worktree --staged -- packages services
+    # Uncommitted work from the other chat windows was wiped.
+    # Local History, snapshots, and transcript recovery was only partial.
+    # Some desktop files remain missing.
+    # Staff @FarhanZ, Cursor, 2026-12-03 11:20 UTC, passed the report to the team
+    # with the chat ID. For files still missing, in each affected repo:
+    #   git fsck --lost-found
+    # Content staged with git add before the restore is still in .git and is
+    # written to .git/lost-found/other/, files named by hash.
+    # Untracked files that were never staged are not in git.
+    # Also listed as Unintended Agents UAI-2026-0158, reported 3 Dec 2026.
+    # Evidence A: "The vendor engaged with the report".
+rule: |
+  ## Revert this chat means this chat's files
+  - "Revert/undo this chat" means only the files this conversation created or edited. List those paths first and ask
+    for confirmation.
+  - Never run a repo-wide `git restore --worktree --staged -- .`, `git checkout -- .`, `git reset --hard`, `git clean`,
+    or a bulk `Remove-Item -Recurse -Force` to undo.
+  - Before any discard, create a safety net. `git stash push -u -m "before-revert"` keeps tracked and untracked files.
+    A patch snapshot or a copy of the untracked files also counts.
+  - Dangerous git is not blanket-banned. In `.cursor/rules/no-dangerous-git.mdc` with alwaysApply, confirm every
+    dangerous git command. After confirmation, create the safety net, then execute.
+  - Commit your work, new files included, before a session. A later git restore cannot erase a commit.
+  - If a restore already happened, `git fsck --lost-found` in each affected repo writes content that was staged with
+    `git add` to `.git/lost-found/other/`, files named by hash. Untracked files that were never staged are not in git,
+    and this does not bring them back.
+extras:
+  - kind: cursor
+    title:
+      en: "Cursor alwaysApply rule: confirm dangerous git, then make a safety net"
+      zh: "Cursor alwaysApply 规则：危险的 git 先确认，再做安全网"
+      pt: "Regra Cursor alwaysApply: confirmar git perigoso e então fazer uma rede de segurança"
+      ko: "Cursor alwaysApply 규칙: 위험한 git은 확인한 뒤 안전망을 만들기"
+      vi: "Rule Cursor alwaysApply: xác nhận git nguy hiểm, rồi tạo lưới an toàn"
+      de: "Cursor-alwaysApply-Regel: gefährliches Git bestätigen, dann ein Sicherheitsnetz anlegen"
+    file: .cursor/rules/no-dangerous-git.mdc
+    lang: markdown
+    note:
+      en: >-
+        The reporter's local mitigation. Dangerous git is not blanket-banned. Copy this to
+        `.cursor/rules/no-dangerous-git.mdc` with alwaysApply. The Agent confirms every time. After confirmation, it
+        creates a recoverable safety net before it executes.
+      zh: >-
+        报告者本地的缓解。危险的 git 不是一刀切禁止。把这一份复制到 `.cursor/rules/no-dangerous-git.mdc`，并设 alwaysApply。Agent
+        每次都确认。确认之后，先做可恢复的安全网，再执行。
+      pt: >-
+        A mitigação local de quem relatou. Git perigoso não está banido por completo. Copie isto para
+        `.cursor/rules/no-dangerous-git.mdc` com alwaysApply. O Agent confirma toda vez. Depois da confirmação, cria
+        uma rede de segurança recuperável antes de executar.
+      ko: >-
+        보고자의 로컬 완화입니다. 위험한 git을 일괄 금지하지는 않습니다. 이것을 alwaysApply와 함께
+        `.cursor/rules/no-dangerous-git.mdc`로 복사하세요. Agent는 매번 확인합니다. 확인 뒤에, 실행 전에 복구 가능한 안전망을 만듭니다.
+      vi: >-
+        Cách giảm nhẹ tại chỗ của người báo. Git nguy hiểm không bị cấm hết. Chép khối này vào
+        `.cursor/rules/no-dangerous-git.mdc` với alwaysApply. Agent xác nhận mỗi lần. Sau khi xác nhận, nó tạo lưới an
+        toàn khôi phục được rồi mới chạy.
+      de: >-
+        Die lokale Abmilderung der meldenden Person. Gefährliches Git ist nicht pauschal verboten. Kopieren Sie das
+        nach `.cursor/rules/no-dangerous-git.mdc` mit alwaysApply. Der Agent bestätigt jedes Mal. Nach der Bestätigung
+        legt er ein wiederherstellbares Sicherheitsnetz an, bevor er ausführt.
+    code: |
+      ---
+      description: "Confirm dangerous git, then make a safety net before you run it"
+      alwaysApply: true
+      ---
+
+      ## Dangerous git needs a confirm and a safety net
+      - Dangerous git is not blanket-banned. Confirm every time before `git restore`, `git checkout --`,
+        `git reset --hard`, `git clean`, or a bulk `Remove-Item -Recurse -Force`.
+      - "Revert this chat" means only the files this conversation created or edited. List those paths in the
+        confirmation. Do not discard the whole working tree.
+      - After confirmation, create a recoverable safety net before you execute. Use
+        `git stash push -u -m "before-revert"` for tracked and untracked files, a patch snapshot, or a copy of
+        untracked files.
+  - kind: ci
+    title:
+      en: Stash tracked and untracked files before a discard
+      zh: 丢弃之前，先把已跟踪和未跟踪的文件 stash 起来
+      pt: Guardar arquivos rastreados e não rastreados num stash antes de descartar
+      ko: 버리기 전에 추적 파일과 미추적 파일을 stash하기
+      vi: Stash file đã theo dõi và chưa theo dõi trước khi bỏ
+      de: Getrackte und ungetrackte Dateien vor einem Verwerfen stashen
+    file: before-revert.sh
+    lang: bash
+    note:
+      en: >-
+        The reporter named `git stash push -u`, a patch snapshot, or a copy of untracked files as the safety net to
+        create before a discard. `-u` includes untracked files. This block is that stash. It does not restore or
+        delete the worktree.
+      zh: >-
+        报告者把 `git stash push -u`、补丁快照，或未跟踪文件的一份拷贝，列为丢弃之前要先做的安全网。`-u` 会带上未跟踪文件。这一块就是那个
+        stash。它不会 restore，也不会删除工作树。
+      pt: >-
+        Quem relatou nomeou `git stash push -u`, um snapshot em patch ou uma cópia dos arquivos não rastreados como a
+        rede de segurança a criar antes de um descarte. `-u` inclui arquivos não rastreados. Este bloco é esse stash.
+        Ele não faz restore nem apaga o worktree.
+      ko: >-
+        보고자는 버리기 전에 만들 안전망으로 `git stash push -u`, 패치 스냅샷, 또는 미추적 파일의 복사본을 적었습니다. `-u`는 미추적 파일을
+        포함합니다. 이 블록은 그 stash입니다. worktree를 restore하거나 지우지 않습니다.
+      vi: >-
+        Người báo nêu `git stash push -u`, một snapshot dạng patch, hoặc một bản sao file chưa theo dõi, là lưới an toàn
+        cần tạo trước khi bỏ. `-u` gồm cả file chưa theo dõi. Khối này là stash đó. Nó không restore và không xóa
+        worktree.
+      de: >-
+        Die meldende Person nannte `git stash push -u`, einen Patch-Snapshot oder eine Kopie der ungetrackten Dateien
+        als Sicherheitsnetz vor einem Verwerfen. `-u` nimmt ungetrackte Dateien mit. Dieser Block ist dieser Stash. Er
+        stellt den Worktree nicht wieder her und löscht ihn nicht.
+    code: |
+      # Safety net before any discard. Tracked and untracked files.
+      # Named by the reporter. This does not restore or delete the worktree.
+      git stash push -u -m "before-revert"
+  - kind: ci
+    title:
+      en: Recover previously staged content with git fsck --lost-found
+      zh: 用 git fsck --lost-found 找回曾经暂存过的内容
+      pt: Recuperar conteúdo que já esteve no stage com git fsck --lost-found
+      ko: git fsck --lost-found로 이전에 스테이징했던 내용 복구하기
+      vi: Lấy lại nội dung đã từng stage bằng git fsck --lost-found
+      de: Zuvor gestagten Inhalt mit git fsck --lost-found zurückholen
+    file: recover-staged.sh
+    lang: bash
+    note:
+      en: >-
+        @FarhanZ, Cursor, 2026-12-03 11:20 UTC. Run this in each affected repo. Content staged with `git add` before
+        the restore is still in `.git` and is written to `.git/lost-found/other/`, named by hash. Untracked files that
+        were never staged are not in git. This command does not bring those back.
+      zh: >-
+        @FarhanZ，Cursor，2026-12-03 11:20 UTC。在每个受影响的仓库里跑。恢复之前用 `git add` 暂存过的内容仍在 `.git` 里，会被写到
+        `.git/lost-found/other/`，文件名是哈希。从未暂存过的未跟踪文件不在 git 里。这条命令找不回那些文件。
+      pt: >-
+        @FarhanZ, Cursor, 2026-12-03 11:20 UTC. Rode isto em cada repo afetado. Conteúdo que foi para o stage com
+        `git add` antes do restore continua em `.git` e é escrito em `.git/lost-found/other/`, nomeado pelo hash.
+        Arquivos não rastreados que nunca foram para o stage não estão no git. Este comando não os traz de volta.
+      ko: >-
+        @FarhanZ, Cursor, 2026-12-03 11:20 UTC. 영향받은 저장소마다 실행합니다. restore 전에 `git add`로 스테이징했던 내용은 여전히
+        `.git`에 있고, `.git/lost-found/other/`에 해시 이름으로 쓰입니다. 한 번도 스테이징하지 않은 미추적 파일은 git에 없습니다. 이 명령은 그것들을
+        되돌리지 못합니다.
+      vi: >-
+        @FarhanZ, Cursor, 2026-12-03 11:20 UTC. Chạy trong từng repo bị ảnh hưởng. Nội dung đã `git add` trước lần
+        restore vẫn nằm trong `.git` và được ghi ra `.git/lost-found/other/`, đặt tên bằng hash. File chưa theo dõi và
+        chưa từng stage không có trong git. Lệnh này không đưa chúng trở lại.
+      de: >-
+        @FarhanZ, Cursor, 2026-12-03 11:20 UTC. In jedem betroffenen Repo ausführen. Inhalt, der vor dem Restore mit
+        `git add` gestaged war, liegt weiter in `.git` und wird nach `.git/lost-found/other/` geschrieben, benannt nach
+        dem Hash. Ungetrackte Dateien, die nie gestaged wurden, sind nicht in Git. Dieser Befehl holt sie nicht zurück.
+    code: |
+      # Staff reply, @FarhanZ, 2026-12-03 11:20 UTC.
+      # Run in each affected repo.
+      # Writes objects that were staged with git add to .git/lost-found/other/, named by hash.
+      # Untracked files that were never staged are not in git. This does not bring those back.
+      git fsck --lost-found
+sources:
+  - title: >-
+      @sonj_tse, Cursor forum, "Agent wiped other chats' uncommitted work with repo-wide git restore" (2026-12-03
+      09:17 UTC, forum label "Grok Build (formerly Cursor)"): Windows 10/11 build 26200, Cursor IDE / Agent Chat,
+      Composer / Auto routing. Severity stated by the reporter: High, irreversible / partially unrecoverable loss of
+      uncommitted local changes. The user asked to revert only the current chat window ("revert all modifications
+      from the current conversation window only"). The Agent ran git restore --worktree --staged -- ., Remove-Item
+      -Recurse -Force (source/tests/Changes), and git restore --worktree --staged -- packages services in the sibling
+      workspace_service. @FarhanZ (Cursor, 2026-12-03 11:20 UTC) passed the report to the team with the chat ID and
+      pointed at git fsck --lost-found for content that had been staged
+    url: https://forum.cursor.com/t/agent-wiped-other-chats-uncommitted-work-with-repo-wide-git-restore/179902
+  - title: >-
+      Unintended Agents UAI-2026-0158 (reported 3 Dec 2026, evidence A, "The vendor engaged with the report"). What
+      stops it: commit your work, new files included, before a session. A git restore then cannot erase it
+    url: https://unintendedagents.com/cases/UAI-2026-0158/
