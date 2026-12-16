@@ -326,14 +326,32 @@ extras:
       if call.get("tool_name") != "Bash":
           sys.exit(0)
       cmd = call.get("tool_input", {}).get("command", "")
-      if not isinstance(cmd, str) or not re.search(r"\bgit\s+push\b", cmd):
+      if not isinstance(cmd, str):
+          sys.exit(0)
+
+      def git_subcommands(text):
+          """Subcommand of every git call, skipping global options like -C <dir>."""
+          subs = []
+          for seg in re.split(r"&&|\|\||[;|\n]", text):
+              toks = seg.replace('"', " ").replace("'", " ").split()
+              for i, t in enumerate(toks):
+                  if t == "git" or t.endswith("/git"):
+                      j = i + 1
+                      while j < len(toks) and toks[j].startswith("-"):
+                          j += 2 if toks[j] in ("-C", "-c", "--git-dir", "--work-tree") else 1
+                      if j < len(toks):
+                          subs.append(toks[j])
+          return subs
+
+      subs = git_subcommands(cmd)
+      if "push" not in subs:
           sys.exit(0)
 
       def block(msg):
           print("BLOCKED: " + msg, file=sys.stderr)
           sys.exit(2)
 
-      if re.search(r"\bgit\s+(rebase|merge|cherry-pick|pull)\b", cmd):
+      if any(s in ("rebase", "merge", "cherry-pick", "pull") for s in subs):
           block("git push is chained onto a rebase/merge in one command. "
                 "Run the rebase, check git status and git log origin/main..HEAD, then push separately.")
 
@@ -344,7 +362,7 @@ extras:
           if path and os.path.exists(os.path.join(cwd, path)):
               block("a rebase is in progress. Resolve or abort it; never push from a stopped rebase.")
 
-      if re.search(r"--force\b|--force-with-lease|(^|\s)-f(\s|$)|\s\+\S+", cmd):
+      if re.search(r"--force\b|--force-with-lease|(^|\s)-f(\s|$|[\"'])|\s\+\S+", cmd):
           block("force push (--force, --force-with-lease, -f, or +ref). Ask the user first.")
 
       sys.exit(0)

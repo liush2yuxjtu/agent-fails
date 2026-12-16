@@ -327,9 +327,9 @@ extras:
           sys.exit(0)
 
       reasons = []
-      if re.search(r"(^|[;&|(\s])(pkill|killall)\b", cmd):
+      if re.search(r"\b(pkill|killall)\b", cmd):
           reasons.append("pkill/killall picks targets by name or parent")
-      for m in re.finditer(r"(^|[;&|(\s])kill\b([^;&|]*)", cmd):
+      for m in re.finditer(r"(^|[;&|(\s\"'`])kill\b([^;&|\"'`]*)", cmd):
           args = m.group(2)
           if re.search(r"\$\(|`|\$PPID|\bppid\b|\bpgrep\b", args):
               reasons.append("kill target is looked up at run time")
