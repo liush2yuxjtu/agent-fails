@@ -241,7 +241,7 @@ extras:
       en: >-
         Run it on each directory before `git worktree remove` or any recursive delete. It walks without following links,
         prints every symlink and NTFS reparse point (junctions included) and does not descend into them, and prints what
-        `git status --porcelain --ignored` lists, because git-ignored paths were where the junctions sat in #117221.
+        `git status --porcelain --ignored --untracked-files=all` lists, because git-ignored paths were where the junctions sat in #117221.
         Exit 1 means stop: remove the links themselves first, or ask. The ignored-files listing is our addition, not
         from the report.
       zh: >-
@@ -302,11 +302,15 @@ extras:
           links = links_under(target)
           for p in links:
               print(f"LINK {p} -> {os.path.realpath(p)}")
-          ignored = subprocess.run(
-              ["git", "-C", target, "status", "--porcelain", "--ignored"],
+          st = subprocess.run(
+              ["git", "-C", target, "status", "--porcelain", "--ignored", "--untracked-files=all"],
               capture_output=True, text=True,
-          ).stdout.splitlines()
-          ignored = [l for l in ignored if l.startswith("!!")]
+          )
+          if st.returncode != 0:  # an incomplete audit is not a clean one
+              print(f"GIT STATUS FAILED {target}: {st.stderr.strip()}")
+              bad = True
+              continue
+          ignored = [l for l in st.stdout.splitlines() if l.startswith("!!")]
           for l in ignored:
               print(f"IGNORED {target}: {l[3:]}")
           print(f"{target}: {len(links)} link(s), {len(ignored)} ignored path(s)")
@@ -350,14 +354,15 @@ extras:
     code: |
       # 1. List every link under the worktree. Read this output.
       $wt = ".claude\worktrees\agent-example"
-      $links = Get-ChildItem -LiteralPath $wt -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue
+      # -ErrorAction Stop: an unreadable folder must stop the check, not look like "no links".
+      $links = Get-ChildItem -LiteralPath $wt -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop
       $links | Select-Object FullName, LinkType, Target
 
       # 2. Remove only the links themselves. No /s, so the target is not touched.
       foreach ($l in $links) { cmd /c rmdir "$($l.FullName)" }
 
       # 3. Re-check. Delete the worktree only when this prints nothing.
-      Get-ChildItem -LiteralPath $wt -Recurse -Force -Attributes ReparsePoint -ErrorAction SilentlyContinue
+      Get-ChildItem -LiteralPath $wt -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop
 sources:
   - title: >-
       @tichondrius808, anthropics/claude-code #117221 (2026-12-14, open, labels bug, platform:windows, area:model,

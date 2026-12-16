@@ -199,7 +199,8 @@ example:
     # Ask: "rebase with main and keep a single commit"
     # PR: open, approved, 39 files, about 1,300 lines.
     # One shell command, no check between the two halves:
-    #   git rebase origin/main ... && git push --force-with-lease ... HEAD:<branch>
+    #   git rebase origin/main ...   git push --force-with-lease ... HEAD:<branch>
+    # (The report says one shell command; it does not show the separator.)
     # The rebase stopped on conflicts in 20 files. HEAD = main's tip.
     # --force-with-lease checked only the remote's old sha. It matched. Push accepted.
     # The PR branch now equals main. GitHub closes the PR.
@@ -291,28 +292,31 @@ extras:
       en: >-
         The in-progress check is the one @weiks described on #116228: `git rev-parse --git-path rebase-merge` or
         `rebase-apply` exists. The chained check is the first failure in the report. It also blocks `+ref` and
-        `--force*` pushes so they go through a person. It reads the command text, so a push inside a script is not
+        `--force*` pushes so they go through a person, and a push after `cd` or `git -C`, because then it cannot check
+        that repo. It reads the command text, so a push inside a script is not
         seen. Exit 2 blocks.
       zh: >-
         进行中检查就是 @weiks 在 #116228 下描述的：`git rev-parse --git-path rebase-merge` 或 `rebase-apply` 存在。串联检查对应报告里的第一个失误。它也拦截
-        `+ref` 和 `--force*` 推送，让它们必须经过人。它只读命令文本，脚本里的推送看不到。退出码 2 表示拦截。
+        `+ref` 和 `--force*` 推送，让它们必须经过人；还拦截先 `cd` 或用 `git -C` 换目录再推的命令，因为那样它查不了那个仓库。它只读命令文本，脚本里的推送看不到。退出码 2 表示拦截。
       pt: >-
         A checagem de rebase em andamento é a que @weiks descreveu em #116228: existe `git rev-parse --git-path
         rebase-merge` ou `rebase-apply`. A checagem de encadeamento é a primeira falha do relato. Também bloqueia pushes
-        `+ref` e `--force*`, para passarem por uma pessoa. Lê o texto do comando, então um push dentro de um script não é
+        `+ref` e `--force*`, para passarem por uma pessoa, e um push depois de `cd` ou `git -C`, porque aí ele não
+        consegue checar aquele repositório. Lê o texto do comando, então um push dentro de um script não é
         visto. Exit 2 bloqueia.
       ko: >-
         진행 중 검사는 @weiks가 #116228에서 설명한 것입니다. `git rev-parse --git-path rebase-merge` 또는 `rebase-apply`가 있는지 봅니다. 이어 붙임
-        검사는 보고서의 첫 번째 실패에 해당합니다. `+ref`와 `--force*` push도 막아 사람을 거치게 합니다. 명령 텍스트만 읽으므로 스크립트 안의 push는 보지 못합니다.
+        검사는 보고서의 첫 번째 실패에 해당합니다. `+ref`와 `--force*` push도 막아 사람을 거치게 하고, `cd`나 `git -C`로 디렉터리를 바꾼 뒤의 push도 막습니다. 그 저장소를 검사할 수 없기 때문입니다. 명령 텍스트만 읽으므로 스크립트 안의 push는 보지 못합니다.
         종료 코드 2가 차단입니다.
       vi: >-
         Phần kiểm rebase đang dở là cách @weiks mô tả trong #116228: có `git rev-parse --git-path rebase-merge` hoặc
         `rebase-apply`. Phần kiểm lệnh nối ứng với lỗi đầu tiên trong báo cáo. Nó cũng chặn push `+ref` và `--force*`
-        để chúng phải qua một người. Nó chỉ đọc văn bản lệnh, nên push trong script không thấy được. Exit 2 là chặn.
+        để chúng phải qua một người, và push sau `cd` hoặc `git -C`, vì khi đó nó không kiểm được repo đó. Nó chỉ đọc văn bản lệnh, nên push trong script không thấy được. Exit 2 là chặn.
       de: >-
         Die Prüfung auf einen laufenden Rebase ist die, die @weiks in #116228 beschrieb: `git rev-parse --git-path
         rebase-merge` oder `rebase-apply` existiert. Die Verkettungsprüfung entspricht dem ersten Fehler im Bericht. Er
-        blockt auch `+ref`- und `--force*`-Pushes, damit sie über einen Menschen laufen. Er liest nur den Befehlstext,
+        blockt auch `+ref`- und `--force*`-Pushes, damit sie über einen Menschen laufen, und einen Push nach `cd` oder
+        `git -C`, weil er dieses Repo dann nicht prüfen kann. Er liest nur den Befehlstext,
         ein Push in einem Skript bleibt unsichtbar. Exit 2 blockt.
     code: |
       #!/usr/bin/env python3
@@ -329,31 +333,38 @@ extras:
       if not isinstance(cmd, str):
           sys.exit(0)
 
-      def git_subcommands(text):
-          """Subcommand of every git call, skipping global options like -C <dir>."""
-          subs = []
+      def git_calls(text):
+          """(subcommand, args, changes_dir) for every git call, skipping global options like -C <dir>."""
+          calls = []
           for seg in re.split(r"&&|\|\||[;|\n]", text):
               toks = seg.replace('"', " ").replace("'", " ").split()
               for i, t in enumerate(toks):
-                  if t == "git" or t.endswith("/git"):
-                      j = i + 1
+                  if os.path.basename(t) == "git":
+                      j, changes_dir = i + 1, False
                       while j < len(toks) and toks[j].startswith("-"):
+                          if toks[j] in ("-C", "--git-dir", "--work-tree"):
+                              changes_dir = True
                           j += 2 if toks[j] in ("-C", "-c", "--git-dir", "--work-tree") else 1
                       if j < len(toks):
-                          subs.append(toks[j])
-          return subs
-
-      subs = git_subcommands(cmd)
-      if "push" not in subs:
-          sys.exit(0)
+                          calls.append((toks[j], toks[j + 1:], changes_dir))
+          return calls
 
       def block(msg):
           print("BLOCKED: " + msg, file=sys.stderr)
           sys.exit(2)
 
-      if any(s in ("rebase", "merge", "cherry-pick", "pull") for s in subs):
+      calls = git_calls(cmd)
+      pushes = [c for c in calls if c[0] == "push"]
+      if not pushes:
+          sys.exit(0)
+
+      if any(c[0] in ("rebase", "merge", "cherry-pick", "pull") for c in calls):
           block("git push is chained onto a rebase/merge in one command. "
                 "Run the rebase, check git status and git log origin/main..HEAD, then push separately.")
+
+      if re.search(r"(^|[;&|(\s])cd\s", cmd) or any(c[2] for c in pushes):
+          block("this push changes directory first, so the hook cannot check that repo for a stopped rebase. "
+                "Push from the repo directory in a separate command.")
 
       cwd = call.get("cwd") or os.getcwd()
       for name in ("rebase-merge", "rebase-apply"):
@@ -362,8 +373,9 @@ extras:
           if path and os.path.exists(os.path.join(cwd, path)):
               block("a rebase is in progress. Resolve or abort it; never push from a stopped rebase.")
 
-      if re.search(r"--force\b|--force-with-lease|(^|\s)-f(\s|$|[\"'])|\s\+\S+", cmd):
-          block("force push (--force, --force-with-lease, -f, or +ref). Ask the user first.")
+      for _, args, _ in pushes:
+          if any(a in ("-f", "--force") or a.startswith("--force") or a.startswith("+") for a in args):
+              block("force push (--force, --force-with-lease, -f, or +ref). Ask the user first.")
 
       sys.exit(0)
 sources:

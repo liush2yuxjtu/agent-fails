@@ -315,9 +315,10 @@ extras:
       """Block kills whose target is a parent, a process group, or looked up at run time.
 
       Shape of the workaround in anthropics/claude-code #117576. Exit 2 blocks.
+      Only `kill <literal positive PID>` (or a %job) gets through.
       Reads the command text only; a kill inside a script is not visible here.
       """
-      import json, re, sys
+      import json, os, re, sys
 
       call = json.load(sys.stdin)
       if call.get("tool_name") != "Bash":
@@ -326,15 +327,37 @@ extras:
       if not isinstance(cmd, str):
           sys.exit(0)
 
+      def kill_targets(args):
+          """Operands after the signal option, e.g. kill -9 123 -> ["123"]."""
+          targets, i, seen_signal = [], 0, False
+          while i < len(args):
+              a = args[i]
+              if a == "--":
+                  return targets + args[i + 1:]
+              if a in ("-s", "-n"):
+                  i, seen_signal = i + 2, True
+                  continue
+              if a.startswith("-") and not seen_signal:
+                  i, seen_signal = i + 1, True
+                  continue
+              targets.append(a)
+              i += 1
+          return targets
+
       reasons = []
-      if re.search(r"\b(pkill|killall)\b", cmd):
-          reasons.append("pkill/killall picks targets by name or parent")
-      for m in re.finditer(r"(^|[;&|(\s\"'`])kill\b([^;&|\"'`]*)", cmd):
-          args = m.group(2)
-          if re.search(r"\$\(|`|\$PPID|\bppid\b|\bpgrep\b", args):
-              reasons.append("kill target is looked up at run time")
-          if re.search(r"(^|\s)-1(\s|$)|(^|\s)--\s+-\d|(^|\s)-\d+\s*$", args):
-              reasons.append("kill aimed at -1 or a process group")
+      for seg in re.split(r"&&|\|\||[;|\n]", cmd):
+          seg = re.sub(r"\d*[<>]+&?\s*\S+", " ", seg)  # drop redirections like 2>/dev/null
+          toks = seg.replace('"', " ").replace("'", " ").replace("`", " ` ").split()
+          for i, t in enumerate(toks):
+              name = os.path.basename(t)
+              if name in ("pkill", "killall"):
+                  reasons.append("pkill/killall picks targets by name or parent")
+              elif name == "kill":
+                  targets = kill_targets(toks[i + 1:])
+                  for x in targets:
+                      if not re.fullmatch(r"[1-9]\d*|%\d+", x):
+                          reasons.append(f"kill target {x!r} is not a literal PID "
+                                         "(looked up, a variable, 0, or a process group)")
 
       if reasons:
           print(
