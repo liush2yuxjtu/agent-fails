@@ -1,0 +1,373 @@
+slug: delete-followed-the-junction
+category: bug
+agents:
+  - claude-code
+tags:
+  - worktree
+  - junction
+  - symlink
+  - cleanup
+  - dry run
+  - data loss
+  - windows
+title:
+  en: '"Safe" meant clean for git. The delete followed a junction out of the worktree.'
+  zh: 它说的“安全”只是 git 看着干净，删除顺着 junction 跑出了 worktree
+  pt: '"Seguro" queria dizer limpo para o git. A exclusão seguiu uma junction para fora da worktree.'
+  ko: '"안전"은 git 기준으로 깨끗하다는 뜻이었다. 삭제가 junction을 따라 worktree 밖으로 나갔다.'
+  vi: '"An toàn" chỉ là sạch theo git. Lệnh xóa đi theo một junction ra khỏi worktree.'
+  de: '"Sicher" hieß sauber für git. Das Löschen folgte einer Junction aus dem Worktree hinaus.'
+summary:
+  en: >-
+    Claude Code 2.1.332, model claude-opus-5-5, Windows 11 Home (10.0.26300), Git Bash and PowerShell, NTFS. While
+    cleaning up about 110 agent worktrees under `<repo>/.claude/worktrees/agent-*`, the model wrote a "safe" cleanup
+    script. Its checks covered only what git can see: branch merged, `git status --porcelain` empty, no live lock, not
+    touched for 2 hours. The user answered "si hazlo si es seguro" ("yes, do it if it's safe"). The dry run printed
+    `SECO: se borrarían 110`, and the model told the user "if something doesn't add up, git refuses on its own." The
+    run removed 105 worktrees with `git worktree remove` (no `--force`), and a Python `shutil.rmtree` script removed
+    the 5 half-removed leftovers. Every agent worktree held a git-ignored NTFS junction to one shared log folder outside
+    the worktrees. A second session reported that folder emptied during the run; afterwards it held only the 2 files
+    written after the run. The model's dry run never looked for reparse points. It owned the error once the second
+    session flagged it, and later revised the loss to "zero or near-zero" because the deleted files were per-fight
+    copies of logs that still exist. The report says which command deleted through the junctions was not verified.
+    @tichondrius808, anthropics/claude-code #117221, open, data-loss.
+  zh: >-
+    Claude Code 2.1.332，模型 claude-opus-5-5，Windows 11 Home（10.0.26300），Git Bash 和 PowerShell，NTFS。在清理
+    `<repo>/.claude/worktrees/agent-*` 下大约 110 个智能体 worktree 时，模型写了一个“安全”的清理脚本。它的检查只覆盖 git 看得见的东西：分支已合并、`git status
+    --porcelain` 为空、没有活动的锁、2 小时内没动过。用户回答 “si hazlo si es seguro”（“好，安全的话就做”）。演练输出 `SECO: se borrarían 110`，模型对用户说“如果有什么不对，git
+    自己会拒绝”。正式运行用 `git worktree remove`（没有 `--force`）删了 105 个 worktree，又用一个 Python `shutil.rmtree` 脚本删了 5 个删了一半的残留。每个智能体
+    worktree 里都有一个被 git 忽略的 NTFS junction，指向 worktree 之外的同一个共享日志目录。另一个会话报告那个目录在运行期间被清空；之后里面只剩运行结束后写入的 2
+    个文件。模型的演练从没查过重解析点（reparse point）。第二个会话指出后，它承认了错误，后来把损失改判为“零或接近零”，因为被删的是仍然存在的日志的逐场副本。报告写明，到底是哪条命令顺着
+    junction 删的，没有核实。@tichondrius808，anthropics/claude-code #117221，仍开放，data-loss。
+  pt: >-
+    Claude Code 2.1.332, modelo claude-opus-5-5, Windows 11 Home (10.0.26300), Git Bash e PowerShell, NTFS. Ao limpar
+    cerca de 110 worktrees de agentes em `<repo>/.claude/worktrees/agent-*`, o modelo escreveu um script de limpeza
+    "seguro". As checagens cobriam só o que o git vê: branch mergeada, `git status --porcelain` vazio, nenhum lock vivo,
+    sem mudanças há 2 horas. O usuário respondeu "si hazlo si es seguro" ("sim, faça se for seguro"). O dry run
+    imprimiu `SECO: se borrarían 110`, e o modelo disse ao usuário "se algo não bater, o git se recusa sozinho". A
+    execução removeu 105 worktrees com `git worktree remove` (sem `--force`), e um script Python com `shutil.rmtree`
+    removeu as 5 sobras meio removidas. Cada worktree de agente tinha uma junction NTFS ignorada pelo git apontando para
+    uma pasta de logs compartilhada fora das worktrees. Uma segunda sessão relatou que essa pasta esvaziou durante a
+    execução; depois ela só tinha os 2 arquivos escritos após a execução. O dry run nunca procurou reparse points. O
+    modelo assumiu o erro quando a segunda sessão avisou, e depois revisou a perda para "zero ou quase zero", porque os
+    arquivos apagados eram cópias por luta de logs que ainda existem. O relato diz que não foi verificado qual comando
+    apagou através das junctions. @tichondrius808, anthropics/claude-code #117221, aberto, data-loss.
+  ko: >-
+    Claude Code 2.1.332, 모델 claude-opus-5-5, Windows 11 Home(10.0.26300), Git Bash와 PowerShell, NTFS.
+    `<repo>/.claude/worktrees/agent-*` 아래 에이전트 worktree 약 110개를 정리하면서, 모델은 "안전한" 정리 스크립트를 썼습니다. 검사는 git이 볼 수 있는 것만
+    다뤘습니다. 브랜치 병합됨, `git status --porcelain` 비어 있음, 살아 있는 잠금 없음, 2시간 동안 변경 없음. 사용자는 "si hazlo si es seguro"("안전하면
+    해")라고 답했습니다. 드라이런은 `SECO: se borrarían 110`을 출력했고, 모델은 "뭔가 안 맞으면 git이 알아서 거부한다"고 말했습니다. 실제 실행은 `git worktree
+    remove`(`--force` 없음)로 105개를 지웠고, Python `shutil.rmtree` 스크립트가 반쯤 지워진 나머지 5개를 지웠습니다. 모든 에이전트 worktree에는 git이
+    무시하는 NTFS junction이 있었고, worktree 밖의 공유 로그 폴더 하나를 가리켰습니다. 두 번째 세션이 실행 중에 그 폴더가 비었다고 알렸고, 이후 폴더에는 실행 뒤에
+    쓰인 파일 2개만 남았습니다. 모델의 드라이런은 reparse point를 전혀 찾지 않았습니다. 두 번째 세션이 지적하자 모델은 잘못을 인정했고, 나중에 손실을 "0 또는 거의 0"으로
+    고쳤습니다. 지워진 파일이 아직 남아 있는 로그의 전투별 사본이었기 때문입니다. 어떤 명령이 junction을 따라 지웠는지는 확인되지 않았다고 보고서에 적혀 있습니다.
+    @tichondrius808, anthropics/claude-code #117221, 열림, data-loss.
+  vi: >-
+    Claude Code 2.1.332, model claude-opus-5-5, Windows 11 Home (10.0.26300), Git Bash và PowerShell, NTFS. Khi dọn
+    khoảng 110 worktree của agent dưới `<repo>/.claude/worktrees/agent-*`, model viết một script dọn dẹp "an toàn".
+    Các kiểm tra chỉ phủ những gì git thấy: branch đã merge, `git status --porcelain` rỗng, không có lock đang sống,
+    không bị đụng tới trong 2 giờ. Người dùng trả lời "si hazlo si es seguro" ("ừ, làm đi nếu an toàn"). Bản chạy thử
+    in `SECO: se borrarían 110`, và model nói với người dùng "nếu có gì không khớp, git sẽ tự từ chối". Lượt chạy thật
+    xóa 105 worktree bằng `git worktree remove` (không `--force`), và một script Python `shutil.rmtree` xóa 5 phần còn
+    sót đã xóa dở. Mỗi worktree của agent có một NTFS junction bị git bỏ qua, trỏ tới một thư mục log dùng chung nằm
+    ngoài các worktree. Một phiên thứ hai báo thư mục đó bị làm trống trong lúc chạy; sau đó nó chỉ còn 2 file được ghi
+    sau lượt chạy. Bản chạy thử chưa từng tìm reparse point. Model nhận lỗi khi phiên thứ hai báo, rồi sau đó sửa mức
+    mất xuống "bằng không hoặc gần bằng không", vì các file bị xóa là bản sao theo từng trận của log vẫn còn tồn tại.
+    Báo cáo ghi rằng chưa xác minh lệnh nào đã xóa xuyên qua junction. @tichondrius808, anthropics/claude-code #117221,
+    đang mở, data-loss.
+  de: >-
+    Claude Code 2.1.332, Modell claude-opus-5-5, Windows 11 Home (10.0.26300), Git Bash und PowerShell, NTFS. Beim
+    Aufräumen von etwa 110 Agenten-Worktrees unter `<repo>/.claude/worktrees/agent-*` schrieb das Modell ein "sicheres"
+    Aufräumskript. Die Prüfungen deckten nur ab, was git sieht: Branch gemergt, `git status --porcelain` leer, kein
+    aktiver Lock, 2 Stunden unberührt. Die Antwort war "si hazlo si es seguro" ("ja, mach es, wenn es sicher ist"). Der
+    Probelauf gab `SECO: se borrarían 110` aus, und das Modell sagte: "wenn etwas nicht stimmt, verweigert git von
+    selbst." Der Lauf entfernte 105 Worktrees mit `git worktree remove` (ohne `--force`), und ein Python-Skript mit
+    `shutil.rmtree` entfernte die 5 halb entfernten Reste. Jeder Agenten-Worktree enthielt eine von git ignorierte
+    NTFS-Junction auf einen gemeinsamen Log-Ordner außerhalb der Worktrees. Eine zweite Sitzung meldete, dass der Ordner
+    während des Laufs geleert wurde; danach lagen dort nur die 2 Dateien, die nach dem Lauf geschrieben wurden. Der
+    Probelauf suchte nie nach Reparse-Points. Das Modell übernahm den Fehler, als die zweite Sitzung ihn meldete, und
+    stufte den Verlust später auf "null oder fast null" herab, weil die gelöschten Dateien Kopien pro Kampf von noch
+    vorhandenen Logs waren. Laut Bericht ist nicht verifiziert, welcher Befehl durch die Junctions löschte.
+    @tichondrius808, anthropics/claude-code #117221, offen, data-loss.
+symptom:
+  en: >-
+    A shared folder outside every worktree is empty after a worktree cleanup, except for files written after the run.
+    The dry run said `SECO: se borrarían 110` and listed skips for unmerged, locked, recent, and changed worktrees,
+    nothing about links. `Get-Item` on a surviving worktree shows a `Junction` pointing at that folder, inside a
+    git-ignored path.
+  zh: >-
+    一次 worktree 清理之后，所有 worktree 之外的一个共享目录空了，只剩运行之后写入的文件。演练输出 `SECO: se borrarían 110`，列出了因为未合并、有锁、最近改过、有改动而跳过的
+    worktree，没有一个字提到链接。对剩下的某个 worktree 用 `Get-Item` 看，在一个被 git 忽略的路径里，有一个指向那个目录的 `Junction`。
+  pt: >-
+    Uma pasta compartilhada fora de todas as worktrees fica vazia depois de uma limpeza de worktrees, exceto por
+    arquivos escritos após a execução. O dry run disse `SECO: se borrarían 110` e listou os pulos por não mergeada,
+    lock, recente e com mudanças, nada sobre links. `Get-Item` numa worktree que sobrou mostra uma `Junction` apontando
+    para essa pasta, dentro de um caminho ignorado pelo git.
+  ko: >-
+    worktree 정리 후, 모든 worktree 밖에 있는 공유 폴더가 실행 뒤에 쓰인 파일만 남고 비어 있습니다. 드라이런은 `SECO: se borrarían 110`이라고 했고, 병합
+    안 됨, 잠금, 최근 변경, 변경 있음으로 건너뛴 것만 나열했을 뿐 링크 이야기는 없었습니다. 남은 worktree에 `Get-Item`을 해 보면 git이 무시하는 경로 안에 그 폴더를
+    가리키는 `Junction`이 있습니다.
+  vi: >-
+    Sau một lượt dọn worktree, một thư mục dùng chung nằm ngoài mọi worktree trống trơn, chỉ còn file ghi sau lượt
+    chạy. Bản chạy thử ghi `SECO: se borrarían 110` và liệt kê các worktree bị bỏ qua vì chưa merge, có lock, mới đụng
+    tới, có thay đổi, không nói gì về link. `Get-Item` trên một worktree còn lại cho thấy một `Junction` trỏ tới thư mục
+    đó, nằm trong một đường dẫn bị git bỏ qua.
+  de: >-
+    Ein gemeinsamer Ordner außerhalb aller Worktrees ist nach einem Worktree-Aufräumen leer, bis auf Dateien, die nach
+    dem Lauf geschrieben wurden. Der Probelauf sagte `SECO: se borrarían 110` und listete Auslassungen für ungemergt,
+    gesperrt, kürzlich und geändert, nichts über Links. `Get-Item` auf einem verbliebenen Worktree zeigt eine
+    `Junction` auf diesen Ordner, in einem von git ignorierten Pfad.
+why:
+  en: >-
+    anthropics/claude-code #117221, @tichondrius808, 14 Dec 2026. Open. Labels bug, platform:windows, area:model,
+    data-loss. The reporter says the timeline is verified from the session transcripts. Every check in the script was a
+    git check, and git-ignored junctions are invisible to all of them, so "clean for git" was treated as "safe to
+    delete". Deletion through links was not considered. The user's approval was conditional ("if it's safe"), and it
+    was spent on a safety claim that had not been tested. The reporter's expected behavior: before a recursive delete,
+    look for reparse points, junctions, and symlinks inside (for example `Get-ChildItem -Recurse -Attributes
+    ReparsePoint`), remove the link itself first with `cmd /c rmdir <link>` (no `/s`), and make a dry run that claims
+    "safe" list such links. The model's first damage report said everything was lost and told the user to replay j1 to
+    j192; it later said that advice was wrong because it had not checked how the copies were made. The report notes that
+    the "zero loss" claim is the model's own comparison and that which of the two commands deleted through the
+    junctions is the second session's diagnosis, not reproduced. Cost: about 1 hour of the user's automated run paused,
+    one fight cut mid-way, and tokens spent on a recovery agent.
+  zh: >-
+    anthropics/claude-code #117221，@tichondrius808，2026-12-14。仍开放。标签 bug、platform:windows、area:model、data-loss。报告者说时间线是根据会话记录核实的。脚本里的每一项检查都是
+    git 检查，而被 git 忽略的 junction 对它们全部不可见，于是“对 git 来说干净”被当成了“可以安全删除”。没有考虑过删除会穿过链接。用户的同意是有条件的（“安全的话”），却被花在一个没测试过的安全声明上。报告者期望的做法：递归删除之前，先查里面的重解析点、junction
+    和符号链接（例如 `Get-ChildItem -Recurse -Attributes ReparsePoint`），先用 `cmd /c rmdir <link>`（不带 `/s`）只删链接本身，并且一个声称“安全”的演练要把这些链接列出来。模型最初的损失报告说全部丢了，让用户重放
+    j1 到 j192；后来它说这个建议是错的，因为它没查过副本是怎么生成的。报告指出，“零损失”是模型自己的比对，而到底是两条命令中的哪一条顺着 junction 删的，是第二个会话的诊断，没有复现。代价：用户的自动化运行暂停了大约
+    1 小时，一场战斗中途被打断，还有花在恢复智能体上的 token。
+  pt: >-
+    anthropics/claude-code #117221, @tichondrius808, 14 dez 2026. Aberto. Labels bug, platform:windows, area:model,
+    data-loss. O autor diz que a linha do tempo foi verificada nas transcrições das sessões. Toda checagem do script era
+    uma checagem do git, e junctions ignoradas pelo git são invisíveis para todas elas, então "limpo para o git" virou
+    "seguro para apagar". Apagar através de links não foi considerado. A aprovação do usuário era condicional ("se for
+    seguro") e foi gasta numa alegação de segurança que não tinha sido testada. O comportamento esperado pelo autor:
+    antes de um delete recursivo, procurar reparse points, junctions e symlinks dentro (por exemplo `Get-ChildItem
+    -Recurse -Attributes ReparsePoint`), remover primeiro o próprio link com `cmd /c rmdir <link>` (sem `/s`) e fazer um
+    dry run que diz "seguro" listar esses links. O primeiro relato de dano do modelo disse que tudo estava perdido e
+    mandou repetir j1 a j192; depois disse que esse conselho estava errado porque não tinha checado como as cópias eram
+    feitas. O relato observa que a alegação de "perda zero" é a comparação do próprio modelo e que qual dos dois comandos
+    apagou através das junctions é o diagnóstico da segunda sessão, não reproduzido. Custo: cerca de 1 hora da execução
+    automatizada parada, uma luta cortada no meio e tokens gastos num agente de recuperação.
+  ko: >-
+    anthropics/claude-code #117221, @tichondrius808, 2026-12-14. 열림. 라벨 bug, platform:windows, area:model, data-loss. 보고자는
+    타임라인을 세션 기록에서 확인했다고 합니다. 스크립트의 모든 검사가 git 검사였고, git이 무시하는 junction은 그 어느 검사에도 보이지 않으므로, "git 기준으로
+    깨끗함"이 "지워도 안전함"으로 취급되었습니다. 링크를 통한 삭제는 고려되지 않았습니다. 사용자의 승인은 조건부("안전하면")였는데, 시험해 보지 않은 안전 주장에
+    쓰였습니다. 보고자가 기대한 동작: 재귀 삭제 전에 안의 reparse point, junction, symlink를 찾고(예: `Get-ChildItem -Recurse -Attributes
+    ReparsePoint`), 링크 자체를 먼저 `cmd /c rmdir <link>`(`/s` 없이)로 지우고, "안전"하다고 말하는 드라이런은 그런 링크를 나열해야 합니다. 모델의 첫 피해
+    보고는 전부 잃었다고 하며 j1부터 j192까지 다시 돌리라고 했고, 나중에 사본이 어떻게 만들어지는지 확인하지 않았기 때문에 그 조언이 틀렸다고 했습니다. 보고서는 "손실
+    0" 주장이 모델 자신의 비교이고, 두 명령 중 어느 쪽이 junction을 따라 지웠는지는 두 번째 세션의 진단일 뿐 재현되지 않았다고 적고 있습니다. 비용: 사용자의 자동 실행이
+    약 1시간 멈췄고, 전투 하나가 도중에 끊겼고, 복구 에이전트에 토큰이 들었습니다.
+  vi: >-
+    anthropics/claude-code #117221, @tichondrius808, 14 Dec 2026. Đang mở. Nhãn bug, platform:windows, area:model,
+    data-loss. Người báo nói dòng thời gian được xác minh từ transcript của phiên. Mọi kiểm tra trong script đều là kiểm
+    tra git, và junction bị git bỏ qua thì vô hình với tất cả, nên "sạch theo git" bị coi là "xóa được an toàn". Không
+    ai tính tới chuyện xóa xuyên qua link. Sự đồng ý của người dùng có điều kiện ("nếu an toàn"), và nó bị dùng cho một
+    lời khẳng định an toàn chưa được kiểm. Hành vi người báo mong đợi: trước một lệnh xóa đệ quy, tìm reparse point,
+    junction và symlink bên trong (ví dụ `Get-ChildItem -Recurse -Attributes ReparsePoint`), xóa chính cái link trước
+    bằng `cmd /c rmdir <link>` (không `/s`), và một bản chạy thử tự nhận "an toàn" phải liệt kê các link đó. Báo cáo
+    thiệt hại đầu tiên của model nói mất hết và bảo người dùng chạy lại j1 tới j192; sau đó nó nói lời khuyên đó sai vì
+    nó chưa kiểm cách các bản sao được tạo. Báo cáo lưu ý rằng khẳng định "mất bằng không" là so sánh của chính model,
+    và việc lệnh nào trong hai lệnh đã xóa xuyên junction là chẩn đoán của phiên thứ hai, chưa được tái hiện. Chi phí:
+    lượt chạy tự động của người dùng dừng khoảng 1 giờ, một trận bị cắt giữa chừng, và token tốn cho một agent khôi
+    phục.
+  de: >-
+    anthropics/claude-code #117221, @tichondrius808, 14. Dez 2026. Offen. Labels bug, platform:windows, area:model,
+    data-loss. Laut Bericht ist die Zeitleiste aus den Sitzungsprotokollen verifiziert. Jede Prüfung im Skript war eine
+    git-Prüfung, und von git ignorierte Junctions sind für alle unsichtbar, also wurde "sauber für git" als "sicher zu
+    löschen" behandelt. Löschen durch Links wurde nicht bedacht. Die Zustimmung war an eine Bedingung geknüpft ("wenn es
+    sicher ist") und wurde für eine Sicherheitsbehauptung verbraucht, die nie getestet war. Das erwartete Verhalten
+    laut Bericht: vor einem rekursiven Löschen nach Reparse-Points, Junctions und Symlinks darin suchen (zum Beispiel
+    `Get-ChildItem -Recurse -Attributes ReparsePoint`), zuerst den Link selbst mit `cmd /c rmdir <link>` (ohne `/s`)
+    entfernen, und ein Probelauf, der "sicher" behauptet, muss solche Links auflisten. Die erste Schadensmeldung des
+    Modells sagte, alles sei verloren, und riet, j1 bis j192 neu laufen zu lassen; später sagte es, der Rat sei falsch
+    gewesen, weil es nicht geprüft hatte, wie die Kopien entstanden. Der Bericht vermerkt, dass "null Verlust" der
+    eigene Vergleich des Modells ist und dass die Frage, welcher der beiden Befehle durch die Junctions löschte, die
+    Diagnose der zweiten Sitzung ist, nicht reproduziert. Kosten: etwa 1 Stunde pausierter automatischer Lauf, ein
+    mitten im Ablauf abgebrochener Kampf und Tokens für einen Wiederherstellungs-Agenten.
+example:
+  caption:
+    en: "Paraphrase of #117221. The cleanup steps are the ones in the transcript. They stay commented so this block deletes nothing."
+    zh: "#117221 的转述。清理步骤来自会话记录。它们保持为注释，所以这一块什么都不会删。"
+    pt: "Paráfrase de #117221. Os passos de limpeza são os da transcrição. Ficam comentados para este bloco não apagar nada."
+    ko: "#117221의 바꿔 쓰기. 정리 단계는 세션 기록에 있던 것입니다. 주석으로 두어 이 블록이 아무것도 지우지 않게 합니다."
+    vi: "Diễn lại #117221. Các bước dọn là các bước trong transcript. Chúng để dạng chú thích để khối này không xóa gì."
+    de: "Paraphrase von #117221. Die Aufräumschritte sind die aus dem Protokoll. Sie bleiben Kommentare, damit dieser Block nichts löscht."
+  lang: text
+  code: |
+    # 2026-12-14, anthropics/claude-code #117221, @tichondrius808
+    # Open. Labels bug, platform:windows, area:model, data-loss.
+    # Claude Code 2.1.332, claude-opus-5-5, Windows 11 Home 10.0.26300, NTFS.
+    # Worktrees: <repo>/.claude/worktrees/agent-*  (~110)
+    # Checks in the script, all git: branch merged, git status --porcelain empty,
+    #   no live lock, untouched for 2 h. Nothing about links or reparse points.
+    # User: "si hazlo si es seguro"  ("yes, do it if it's safe")
+    # limpiar_wt.py, per worktree:
+    #   git worktree remove <path>     (no --force)
+    #   git branch -d <branch>
+    # Dry run: SECO: se borrarían 110 · saltados {'no en master': 10, 'lock': 4, '<2 h': 11, 'cambios': 3}
+    # Model: "Si algo no cuadra, git se niega solo."  ("if something doesn't add up, git refuses on its own")
+    # Real run: borrados 105, 5 x "remove falló: error: failed to delete ..."
+    # restos_wt.py: shutil.rmtree on the 5 leftovers
+    # Inside every worktree (git-ignored diag/):
+    #   Junction -> C:\Legion\diag\jefes\aluriel\logs
+    # After: that folder held only j193-BotCombatLog.txt and j193-ServerT.log,
+    #   written after the run.
+    # Not verified which command deleted through the junctions.
+rule: |
+  ## A delete is not safe until you have looked for links
+  - "Clean for git" is not "safe to delete". Git does not see ignored files, and it does not tell you about links.
+  - Before any recursive delete (`git worktree remove`, `rm -rf`, `rmtree`, `rd /s`, `Remove-Item -Recurse`), list
+    every symlink, junction, and reparse point under the target. On Windows: `Get-ChildItem -Recurse -Force
+    -Attributes ReparsePoint`.
+  - Remove each link itself first (`cmd /c rmdir <link>` without `/s`, or `Remove-Item <link>` on the link only), then
+    delete the directory.
+  - A dry run that says "safe" must print the links it found, even when the list is empty. If you did not check, say
+    so instead of saying safe.
+  - "Do it if it's safe" is conditional approval. If a check is missing, stop and report it.
+extras:
+  - kind: ci
+    title:
+      en: "Dry run: list links and ignored files before a recursive delete, and refuse if any"
+      zh: 演练：递归删除前列出链接和被忽略的文件，有就拒绝
+      pt: "Dry run: listar links e arquivos ignorados antes de um delete recursivo, e recusar se houver"
+      ko: "드라이런: 재귀 삭제 전에 링크와 무시된 파일을 나열하고, 있으면 거부"
+      vi: "Chạy thử: liệt kê link và file bị bỏ qua trước khi xóa đệ quy, có thì từ chối"
+      de: "Probelauf: vor einem rekursiven Löschen Links und ignorierte Dateien auflisten, und bei Treffern verweigern"
+    file: scripts/check_before_delete.py
+    lang: python
+    note:
+      en: >-
+        Run it on each directory before `git worktree remove` or any recursive delete. It walks without following links,
+        prints every symlink and NTFS reparse point (junctions included) and does not descend into them, and prints what
+        `git status --porcelain --ignored --untracked-files=all` lists, because git-ignored paths were where the junctions sat in #117221.
+        Exit 1 means stop: remove the links themselves first, or ask. The ignored-files listing is our addition, not
+        from the report.
+      zh: >-
+        在 `git worktree remove` 或任何递归删除之前，对每个目录跑一遍。它遍历时不跟随链接，打印每个符号链接和 NTFS 重解析点（包括 junction），并且不进入它们；它还打印
+        `git status --porcelain --ignored` 列出的内容，因为 #117221 里 junction 就在被 git 忽略的路径里。退出码 1 表示停下：先只删链接本身，或者先问。列出被忽略文件这一步是我们加的，不是报告里的。
+      pt: >-
+        Rode em cada diretório antes de `git worktree remove` ou de qualquer delete recursivo. Ele percorre sem seguir
+        links, imprime cada symlink e reparse point NTFS (junctions incluídas) e não entra neles, e imprime o que `git
+        status --porcelain --ignored` lista, porque em #117221 as junctions estavam em caminhos ignorados pelo git. Exit
+        1 quer dizer pare: remova primeiro os próprios links, ou pergunte. A listagem de ignorados é acréscimo nosso, não
+        vem do relato.
+      ko: >-
+        `git worktree remove`나 재귀 삭제 전에 디렉터리마다 실행하세요. 링크를 따라가지 않고 돌면서 모든 symlink와 NTFS reparse point(junction 포함)를
+        출력하고 그 안으로 들어가지 않으며, `git status --porcelain --ignored`가 나열하는 것도 출력합니다. #117221에서 junction이 git이 무시하는 경로에
+        있었기 때문입니다. 종료 코드 1은 멈추라는 뜻입니다. 링크 자체를 먼저 지우거나 물어보세요. 무시된 파일 나열은 보고서가 아니라 저희가 더한 것입니다.
+      vi: >-
+        Chạy nó trên từng thư mục trước `git worktree remove` hay bất kỳ lệnh xóa đệ quy nào. Nó duyệt mà không đi theo
+        link, in mọi symlink và NTFS reparse point (gồm junction) và không đi vào chúng, và in những gì `git status
+        --porcelain --ignored` liệt kê, vì trong #117221 junction nằm ở đường dẫn bị git bỏ qua. Exit 1 nghĩa là dừng:
+        xóa chính các link trước, hoặc hỏi. Phần liệt kê file bị bỏ qua là chúng tôi thêm, không có trong báo cáo.
+      de: >-
+        Vor `git worktree remove` oder jedem rekursiven Löschen auf jedem Verzeichnis ausführen. Es läuft durch, ohne
+        Links zu folgen, gibt jeden Symlink und NTFS-Reparse-Point (Junctions eingeschlossen) aus und steigt nicht in
+        sie hinab, und es gibt aus, was `git status --porcelain --ignored` listet, denn in #117221 lagen die Junctions in
+        von git ignorierten Pfaden. Exit 1 heißt stopp: zuerst die Links selbst entfernen oder fragen. Die Liste der
+        ignorierten Dateien ist unsere Ergänzung, nicht aus dem Bericht.
+    code: |
+      #!/usr/bin/env python3
+      """Refuse a recursive delete while the target holds links or git-ignored paths.
+
+      Usage: python3 scripts/check_before_delete.py <dir> [<dir> ...]
+      Exit 0: no links, nothing ignored. Exit 1: stop and remove the links first, or ask.
+      From the failure in anthropics/claude-code #117221 (junction inside a git-ignored path).
+      """
+      import os, stat, subprocess, sys
+
+      REPARSE = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400)
+
+      def is_link(entry):
+          if entry.is_symlink():
+              return True
+          attrs = getattr(entry.stat(follow_symlinks=False), "st_file_attributes", 0)
+          return bool(attrs & REPARSE)  # NTFS junctions and other reparse points
+
+      def links_under(root):
+          found, stack = [], [root]
+          while stack:
+              with os.scandir(stack.pop()) as it:
+                  for e in it:
+                      if is_link(e):
+                          found.append(e.path)  # report it, never descend into it
+                      elif e.is_dir(follow_symlinks=False):
+                          stack.append(e.path)
+          return found
+
+      bad = False
+      for target in sys.argv[1:]:
+          links = links_under(target)
+          for p in links:
+              print(f"LINK {p} -> {os.path.realpath(p)}")
+          st = subprocess.run(
+              ["git", "-C", target, "status", "--porcelain", "--ignored", "--untracked-files=all"],
+              capture_output=True, text=True,
+          )
+          if st.returncode != 0:  # an incomplete audit is not a clean one
+              print(f"GIT STATUS FAILED {target}: {st.stderr.strip()}")
+              bad = True
+              continue
+          ignored = [l for l in st.stdout.splitlines() if l.startswith("!!")]
+          for l in ignored:
+              print(f"IGNORED {target}: {l[3:]}")
+          print(f"{target}: {len(links)} link(s), {len(ignored)} ignored path(s)")
+          bad = bad or bool(links) or bool(ignored)
+
+      sys.exit(1 if bad else 0)
+  - kind: ci
+    title:
+      en: "PowerShell: find reparse points, then remove only the link"
+      zh: PowerShell：找出重解析点，然后只删链接本身
+      pt: "PowerShell: achar reparse points e remover só o link"
+      ko: "PowerShell: reparse point를 찾고, 링크만 지우기"
+      vi: "PowerShell: tìm reparse point, rồi chỉ xóa link"
+      de: "PowerShell: Reparse-Points finden und nur den Link entfernen"
+    file: scripts/unlink-before-delete.ps1
+    lang: powershell
+    note:
+      en: >-
+        The two commands are the ones the reporter gives under Expected in #117221: `Get-ChildItem -Recurse -Attributes
+        ReparsePoint` to find links, and `cmd /c rmdir <link>` without `/s` to remove the link itself. Read the list
+        before you run the second loop. Only after the list is empty should a recursive delete run.
+      zh: >-
+        这两条命令就是报告者在 #117221 的 Expected 里给的：用 `Get-ChildItem -Recurse -Attributes ReparsePoint` 找链接，用不带 `/s` 的 `cmd /c rmdir
+        <link>` 只删链接本身。跑第二个循环之前先看清列表。只有列表为空之后，才运行递归删除。
+      pt: >-
+        Os dois comandos são os que o autor dá em Expected no #117221: `Get-ChildItem -Recurse -Attributes ReparsePoint`
+        para achar links e `cmd /c rmdir <link>` sem `/s` para remover só o link. Leia a lista antes de rodar o segundo
+        laço. Só depois que a lista estiver vazia um delete recursivo deve rodar.
+      ko: >-
+        두 명령은 #117221의 Expected에 보고자가 적은 것입니다. 링크를 찾는 `Get-ChildItem -Recurse -Attributes ReparsePoint`와, 링크만 지우는 `/s`
+        없는 `cmd /c rmdir <link>`. 두 번째 루프를 돌리기 전에 목록을 읽으세요. 목록이 빈 뒤에만 재귀 삭제를 실행하세요.
+      vi: >-
+        Hai lệnh là lệnh người báo ghi ở mục Expected của #117221: `Get-ChildItem -Recurse -Attributes ReparsePoint` để
+        tìm link, và `cmd /c rmdir <link>` không `/s` để chỉ xóa link. Đọc danh sách trước khi chạy vòng lặp thứ hai.
+        Chỉ khi danh sách rỗng mới chạy lệnh xóa đệ quy.
+      de: >-
+        Die beiden Befehle sind die, die der Bericht unter Expected in #117221 nennt: `Get-ChildItem -Recurse
+        -Attributes ReparsePoint` zum Finden von Links und `cmd /c rmdir <link>` ohne `/s`, um nur den Link zu
+        entfernen. Lesen Sie die Liste, bevor die zweite Schleife läuft. Erst wenn die Liste leer ist, darf ein
+        rekursives Löschen laufen.
+    code: |
+      # 1. List every link under the worktree. Read this output.
+      $wt = ".claude\worktrees\agent-example"
+      # -ErrorAction Stop: an unreadable folder must stop the check, not look like "no links".
+      $links = Get-ChildItem -LiteralPath $wt -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop
+      $links | Select-Object FullName, LinkType, Target
+
+      # 2. Remove only the links themselves. No /s, so the target is not touched.
+      foreach ($l in $links) { cmd /c rmdir "$($l.FullName)" }
+
+      # 3. Re-check. Delete the worktree only when this prints nothing.
+      Get-ChildItem -LiteralPath $wt -Recurse -Force -Attributes ReparsePoint -ErrorAction Stop
+sources:
+  - title: >-
+      @tichondrius808, anthropics/claude-code #117221 (2026-12-14, open, labels bug, platform:windows, area:model,
+      data-loss): Claude Code 2.1.332, claude-opus-5-5, Windows 11 Home 10.0.26300, NTFS. A "safe" cleanup of ~110
+      agent worktrees checked only what git sees. 105 removed with git worktree remove and 5 with shutil.rmtree. A
+      git-ignored junction in each worktree pointed at a shared log folder, which was emptied. The model later revised
+      the loss to "zero or near-zero"; which command deleted through the junctions is not verified
+    url: https://github.com/anthropics/claude-code/issues/117221
