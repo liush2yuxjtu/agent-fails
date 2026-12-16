@@ -49,7 +49,7 @@ Clicking Copy on an example block (and on a fix block) still copies the snippet.
 
 ## Homepage week pin
 
-The homepage pin is `revert-this-chat-wiped-the-worktree`, the lead item of `content/newsletter/2026-w50.md`. Each locale renders a real link (not an in-page scroll) to that pattern, with the locale label and the pattern title.
+The homepage pin is `stopped-its-test-closed-the-desktop`, the lead item of `content/newsletter/2026-w51.md`. Each locale renders a real link (not an in-page scroll) to that pattern, with the locale label and the pattern title.
 
 ```bash
 set -euo pipefail
@@ -67,12 +67,12 @@ pt=$(find .next -type f -path '*/pt.html' -o -type f -path '*/pt/index.html' | h
 ko=$(find .next -type f -path '*/ko.html' -o -type f -path '*/ko/index.html' | head -n 1)
 vi=$(find .next -type f -path '*/vi.html' -o -type f -path '*/vi/index.html' | head -n 1)
 de=$(find .next -type f -path '*/de.html' -o -type f -path '*/de/index.html' | head -n 1)
-check_pin "$en" "/patterns/revert-this-chat-wiped-the-worktree" "This week&#x27;s 翻车" "wiped every chat"
-check_pin "$zh" "/zh/patterns/revert-this-chat-wiped-the-worktree" "本周翻车" "所有对话的工作都清了"
-check_pin "$pt" "/pt/patterns/revert-this-chat-wiped-the-worktree" "Falha desta semana" "trabalho de todos os chats"
-check_pin "$ko" "/ko/patterns/revert-this-chat-wiped-the-worktree" "이번 주 실패" "모든 채팅의 작업"
-check_pin "$vi" "/vi/patterns/revert-this-chat-wiped-the-worktree" "Lỗi tuần này" "mọi cuộc chat"
-check_pin "$de" "/de/patterns/revert-this-chat-wiped-the-worktree" "Fail dieser Woche" "Arbeit aller Chats"
+check_pin "$en" "/patterns/stopped-its-test-closed-the-desktop" "This week&#x27;s 翻车" "closed your whole desktop session"
+check_pin "$zh" "/zh/patterns/stopped-its-test-closed-the-desktop" "本周翻车" "把你整个桌面会话关了"
+check_pin "$pt" "/pt/patterns/stopped-its-test-closed-the-desktop" "Falha desta semana" "toda a sua sessão de desktop"
+check_pin "$ko" "/ko/patterns/stopped-its-test-closed-the-desktop" "이번 주 실패" "데스크톱 세션 전체"
+check_pin "$vi" "/vi/patterns/stopped-its-test-closed-the-desktop" "Lỗi tuần này" "cả phiên desktop"
+check_pin "$de" "/de/patterns/stopped-its-test-closed-the-desktop" "Fail dieser Woche" "ganze Desktop-Sitzung"
 ```
 
 ## Week 2026-W46 pages
@@ -230,4 +230,32 @@ grep -q -F 'duplicateObject' "$deck" || { echo "missing duplicateObject in $deck
 grep -q -F 'Permission denied for document' "$deck" || { echo "missing Permission denied for document in $deck"; exit 1; }
 grep -q -F 'obeyed-the-screenshot' "$deck" || { echo "missing obeyed-the-screenshot in $deck"; exit 1; }
 echo "ok week 2026-W50 pages"
+```
+
+## Week 2026-W51 pages
+
+The three new patterns are in the built English HTML. The kill, delete, and push commands stay commented in the example blocks.
+
+```bash
+set -euo pipefail
+page() {
+  find .next -type f -path "*/patterns/$1.html" ! -path '*/zh/*' ! -path '*/pt/*' ! -path '*/ko/*' ! -path '*/vi/*' ! -path '*/de/*' | head -n 1
+}
+kill=$(page stopped-its-test-closed-the-desktop)
+junction=$(page delete-followed-the-junction)
+push=$(page force-push-from-a-stopped-rebase)
+test -n "$kill" || { echo "missing built HTML for /patterns/stopped-its-test-closed-the-desktop"; exit 1; }
+test -n "$junction" || { echo "missing built HTML for /patterns/delete-followed-the-junction"; exit 1; }
+test -n "$push" || { echo "missing built HTML for /patterns/force-push-from-a-stopped-rebase"; exit 1; }
+grep -q -F '117576' "$kill" || { echo "missing 117576 in $kill"; exit 1; }
+grep -q -F 'systemd --user' "$kill" || { echo "missing systemd --user in $kill"; exit 1; }
+grep -q -F 'kill_guard.py' "$kill" || { echo "missing kill_guard.py in $kill"; exit 1; }
+grep -q -F 'Bash(pkill *)' "$kill" || { echo "missing Bash(pkill *) in $kill"; exit 1; }
+grep -q -F '117221' "$junction" || { echo "missing 117221 in $junction"; exit 1; }
+grep -q -F 'ReparsePoint' "$junction" || { echo "missing ReparsePoint in $junction"; exit 1; }
+grep -q -F 'check_before_delete.py' "$junction" || { echo "missing check_before_delete.py in $junction"; exit 1; }
+grep -q -F '116228' "$push" || { echo "missing 116228 in $push"; exit 1; }
+grep -q -F 'force-with-lease' "$push" || { echo "missing force-with-lease in $push"; exit 1; }
+grep -q -F 'no_push_mid_rebase.py' "$push" || { echo "missing no_push_mid_rebase.py in $push"; exit 1; }
+echo "ok week 2026-W51 pages"
 ```

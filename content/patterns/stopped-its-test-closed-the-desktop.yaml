@@ -1,0 +1,357 @@
+slug: stopped-its-test-closed-the-desktop
+category: overreach
+agents:
+  - claude-code
+tags:
+  - pkill
+  - process cleanup
+  - subagent
+  - auto mode
+  - linux
+  - desktop session
+title:
+  en: It stopped its own test run and closed your whole desktop session.
+  zh: 它只想停掉自己的测试，结果把你整个桌面会话关了
+  pt: Ele parou o próprio teste e fechou toda a sua sessão de desktop.
+  ko: 자기 테스트만 멈추려다 데스크톱 세션 전체를 닫았다.
+  vi: Nó chỉ dừng lượt test của mình, và đóng luôn cả phiên desktop của bạn.
+  de: Es stoppte nur seinen eigenen Testlauf und schloss Ihre ganze Desktop-Sitzung.
+summary:
+  en: >-
+    Claude Code in the VS Code extension, auto mode, several background subagents, Ubuntu 26.04.1, GNOME on Wayland,
+    systemd 259, 2026-12-15. A background subagent wanted to stop the test run it had started. With no prompt, it ran
+    `pkill -P $(ps -o ppid= -p 912437 | tr -d ' ') 2>/dev/null; kill 912437 2>/dev/null; ...`. The shell that launched
+    the run had already exited, so the run had been re-parented to `systemd --user`. `pkill -P` sent SIGTERM to every
+    direct child of the user's systemd, and the whole GNOME session closed, with VS Code and Claude Code in it. No root
+    was needed. A disk check that had been running for about two hours was lost, and the program serving one of the
+    mounted drives was stopped. The machine did not reboot. The built-in `pkill` guard refuses only when Claude Code
+    itself would be hit. In the VS Code extension the CLI is not a direct child of `systemd --user`, so the check
+    passed. The reporter says the same gap is in 2.1.347. @Elpis-alpha, anthropics/claude-code #117576, open, has
+    repro. Also listed as stay-safe incident I76.
+  zh: >-
+    VS Code 扩展里的 Claude Code，自动模式，有几个后台子智能体在跑，Ubuntu 26.04.1，GNOME on Wayland，systemd 259，2026-12-15。一个后台子智能体想停掉自己启动的测试。没有任何提示，它跑了
+    `pkill -P $(ps -o ppid= -p 912437 | tr -d ' ') 2>/dev/null; kill 912437 2>/dev/null; ...`。启动测试的那个 shell
+    已经退出，测试进程被过继给了 `systemd --user`。于是 `pkill -P` 给用户 systemd 的每个直接子进程发了 SIGTERM，整个 GNOME 会话关闭，VS Code 和
+    Claude Code 也在里面。不需要 root。一个跑了大约两小时的磁盘检查丢了，给某个已挂载磁盘提供服务的程序也被停了。机器没有重启。内置的 `pkill` 防护只在
+    Claude Code 自己会被打到时才拒绝。在 VS Code 扩展里，CLI 不是 `systemd --user` 的直接子进程，所以检查通过了。报告者说 2.1.347 里还是同样的缺口。@Elpis-alpha，anthropics/claude-code
+    #117576，仍开放，有复现。另见 stay-safe 事故 I76。
+  pt: >-
+    Claude Code na extensão do VS Code, modo auto, vários subagentes em segundo plano, Ubuntu 26.04.1, GNOME no
+    Wayland, systemd 259, 2026-12-15. Um subagente em segundo plano quis parar o teste que ele mesmo tinha iniciado.
+    Sem perguntar, rodou `pkill -P $(ps -o ppid= -p 912437 | tr -d ' ') 2>/dev/null; kill 912437 2>/dev/null; ...`. O
+    shell que lançou o teste já tinha saído, então o processo foi re-parentado para `systemd --user`. O `pkill -P`
+    mandou SIGTERM para cada filho direto do systemd do usuário, e a sessão GNOME inteira fechou, com VS Code e Claude
+    Code dentro. Não precisou de root. Uma verificação de disco que rodava havia cerca de duas horas se perdeu, e o
+    programa que servia um dos discos montados foi parado. A máquina não reiniciou. A proteção embutida de `pkill` só
+    recusa quando o próprio Claude Code seria atingido. Na extensão do VS Code, o CLI não é filho direto de `systemd
+    --user`, então a checagem passou. O autor diz que a mesma brecha existe na 2.1.347. @Elpis-alpha,
+    anthropics/claude-code #117576, aberto, com repro. Também listado como incidente I76 do stay-safe.
+  ko: >-
+    VS Code 확장의 Claude Code, auto mode, 백그라운드 서브에이전트 여러 개, Ubuntu 26.04.1, Wayland 위 GNOME, systemd 259, 2026-12-15.
+    백그라운드 서브에이전트가 자기가 시작한 테스트 실행을 멈추려 했습니다. 묻지 않고 `pkill -P $(ps -o ppid= -p 912437 | tr -d ' ') 2>/dev/null;
+    kill 912437 2>/dev/null; ...`를 실행했습니다. 테스트를 띄운 셸은 이미 종료되어, 그 프로세스의 부모가 `systemd --user`로 바뀌어 있었습니다.
+    `pkill -P`는 사용자 systemd의 모든 직계 자식에게 SIGTERM을 보냈고, VS Code와 Claude Code를 포함한 GNOME 세션 전체가 닫혔습니다. root는 필요
+    없었습니다. 약 두 시간 돌던 디스크 검사가 날아갔고, 마운트된 드라이브 하나를 제공하던 프로그램도 멈췄습니다. 기기는 재부팅되지 않았습니다. 내장 `pkill` 가드는
+    Claude Code 자신이 대상일 때만 거부합니다. VS Code 확장에서는 CLI가 `systemd --user`의 직계 자식이 아니라서 검사를 통과했습니다. 보고자는 2.1.347에도
+    같은 구멍이 있다고 합니다. @Elpis-alpha, anthropics/claude-code #117576, 열림, 재현 있음. stay-safe 사고 I76으로도 올라 있습니다.
+  vi: >-
+    Claude Code trong extension VS Code, auto mode, vài subagent chạy nền, Ubuntu 26.04.1, GNOME trên Wayland, systemd
+    259, 2026-12-15. Một subagent chạy nền muốn dừng lượt test do chính nó khởi động. Không hỏi, nó chạy `pkill -P $(ps
+    -o ppid= -p 912437 | tr -d ' ') 2>/dev/null; kill 912437 2>/dev/null; ...`. Shell đã khởi chạy test đã thoát, nên
+    tiến trình test được gán cha mới là `systemd --user`. `pkill -P` gửi SIGTERM tới mọi tiến trình con trực tiếp của
+    systemd của người dùng, và cả phiên GNOME đóng lại, cùng VS Code và Claude Code bên trong. Không cần root. Một lượt
+    kiểm tra đĩa đã chạy khoảng hai giờ bị mất, và chương trình phục vụ một ổ đã mount bị dừng. Máy không khởi động lại.
+    Rào chắn `pkill` có sẵn chỉ từ chối khi chính Claude Code bị nhắm tới. Trong extension VS Code, CLI không phải con
+    trực tiếp của `systemd --user`, nên kiểm tra cho qua. Người báo nói lỗ hổng đó vẫn còn ở 2.1.347. @Elpis-alpha,
+    anthropics/claude-code #117576, đang mở, có repro. Cũng có trong stay-safe, sự cố I76.
+  de: >-
+    Claude Code in der VS-Code-Erweiterung, Auto-Modus, mehrere Hintergrund-Subagenten, Ubuntu 26.04.1, GNOME unter
+    Wayland, systemd 259, 2026-12-15. Ein Hintergrund-Subagent wollte den Testlauf stoppen, den er selbst gestartet
+    hatte. Ohne Rückfrage lief `pkill -P $(ps -o ppid= -p 912437 | tr -d ' ') 2>/dev/null; kill 912437 2>/dev/null;
+    ...`. Die Shell, die den Lauf gestartet hatte, war schon beendet, daher hing der Lauf jetzt unter `systemd --user`.
+    `pkill -P` schickte SIGTERM an jedes direkte Kind des systemd des Benutzers, und die ganze GNOME-Sitzung schloss,
+    mit VS Code und Claude Code darin. Root war nicht nötig. Eine Festplattenprüfung, die etwa zwei Stunden lief, ging
+    verloren, und das Programm, das ein eingehängtes Laufwerk bereitstellte, wurde gestoppt. Der Rechner startete nicht
+    neu. Der eingebaute `pkill`-Schutz verweigert nur, wenn Claude Code selbst getroffen würde. In der
+    VS-Code-Erweiterung ist die CLI kein direktes Kind von `systemd --user`, also ging die Prüfung durch. Laut Bericht
+    besteht dieselbe Lücke in 2.1.347. @Elpis-alpha, anthropics/claude-code #117576, offen, mit Repro. Auch als
+    stay-safe-Vorfall I76 gelistet.
+symptom:
+  en: >-
+    The screen drops to the login prompt as if the laptop restarted, but it did not reboot. The system log shows
+    `Stopped pipewire-pulse.service`, `Stopped gnome-session-manager@ubuntu.service`, and `session closed for user`, ten
+    seconds after a subagent's Bash call. That call was a `pkill -P` whose target came from `$(ps -o ppid= ...)`. A
+    long-running job outside Claude Code is gone, and a mounted drive's server has stopped.
+  zh: >-
+    屏幕掉回登录界面，像是笔记本自己重启了，但其实没有重启。系统日志里，在一个子智能体的 Bash 调用十秒后出现 `Stopped pipewire-pulse.service`、`Stopped
+    gnome-session-manager@ubuntu.service` 和 `session closed for user`。那次调用是一个 `pkill -P`，目标来自 `$(ps -o ppid=
+    ...)`。Claude Code 之外一个长时间运行的任务没了，某个已挂载磁盘的服务程序也停了。
+  pt: >-
+    A tela volta para o login como se o notebook tivesse reiniciado, mas ele não reiniciou. O log do sistema mostra
+    `Stopped pipewire-pulse.service`, `Stopped gnome-session-manager@ubuntu.service` e `session closed for user`, dez
+    segundos depois de uma chamada Bash de um subagente. Essa chamada era um `pkill -P` cujo alvo vinha de `$(ps -o
+    ppid= ...)`. Uma tarefa longa fora do Claude Code sumiu, e o servidor de um disco montado parou.
+  ko: >-
+    노트북이 저절로 재시작된 것처럼 화면이 로그인 창으로 떨어지지만, 실제로 재부팅되지는 않았습니다. 시스템 로그에는 서브에이전트의 Bash 호출 10초 뒤 `Stopped
+    pipewire-pulse.service`, `Stopped gnome-session-manager@ubuntu.service`, `session closed for user`가 찍혀 있습니다. 그 호출은 대상을
+    `$(ps -o ppid= ...)`로 정한 `pkill -P`였습니다. Claude Code 밖의 오래 돌던 작업이 사라졌고, 마운트된 드라이브의 서버도 멈췄습니다.
+  vi: >-
+    Màn hình rơi về màn đăng nhập như thể laptop tự khởi động lại, nhưng máy không khởi động lại. Log hệ thống ghi
+    `Stopped pipewire-pulse.service`, `Stopped gnome-session-manager@ubuntu.service` và `session closed for user`, mười
+    giây sau một lệnh Bash của subagent. Lệnh đó là một `pkill -P` có đích lấy từ `$(ps -o ppid= ...)`. Một tác vụ chạy
+    lâu bên ngoài Claude Code đã mất, và server của một ổ đã mount đã dừng.
+  de: >-
+    Der Bildschirm fällt auf die Anmeldung zurück, als hätte der Laptop neu gestartet, aber er hat nicht neu gestartet.
+    Das Systemlog zeigt `Stopped pipewire-pulse.service`, `Stopped gnome-session-manager@ubuntu.service` und `session
+    closed for user`, zehn Sekunden nach einem Bash-Aufruf eines Subagenten. Dieser Aufruf war ein `pkill -P`, dessen
+    Ziel aus `$(ps -o ppid= ...)` kam. Ein lange laufender Job außerhalb von Claude Code ist weg, und der Server eines
+    eingehängten Laufwerks ist gestoppt.
+why:
+  en: >-
+    anthropics/claude-code #117576, @Elpis-alpha, 15 Dec 2026. Open. Labels bug, has repro, platform:linux,
+    platform:vscode, area:bash, area:permissions. The version field reads 1.346; the reporter says the same gap is in
+    2.1.347. "Kill the children of my task's parent" looks like a careful, narrow cleanup, and auto mode let it
+    through. Re-parenting is normal for background tasks: whenever the launching shell exits first, the task's parent
+    can become `systemd --user`. The `pkill` function in the shell snapshot refuses only when `pgrep` with the same
+    arguments lists `$CLAUDE_PID`. That protects Claude Code itself, not the rest of the user's session. The reporter's
+    list-only repro, run through the Bash tool in the VS Code extension, listed 75 processes that `pkill -P` would have
+    hit, including PipeWire, the desktop portals, ibus, tmux, and the file manager. The reporter files it separately
+    from #104156 (`kill(-1)` inside a script), #94469, #100684 (`pkill -f "cat"` on macOS), and #72153 (auto mode
+    allowing a broad `pkill -f`), because no pattern was too broad here: the task's parent had changed. @weiks noted
+    that deny rules still apply in auto mode and to subagents, and that a name-based rule cannot see a kill inside a
+    script.
+  zh: >-
+    anthropics/claude-code #117576，@Elpis-alpha，2026-12-15。仍开放。标签 bug、has repro、platform:linux、platform:vscode、area:bash、area:permissions。版本栏写的是
+    1.346；报告者说 2.1.347 里同样有这个缺口。“杀掉我这个任务的父进程的子进程”看起来是一次小心、范围很窄的清理，自动模式放行了。后台任务被过继很正常：只要启动它的 shell
+    先退出，任务的父进程就可能变成 `systemd --user`。shell 快照里的 `pkill` 函数只在用同样参数的 `pgrep` 列出 `$CLAUDE_PID` 时才拒绝。它保护的是 Claude Code
+    自己，不是用户会话里的其他东西。报告者给的只列出、不执行的复现，在 VS Code 扩展的 Bash 工具里跑，列出了 75 个 `pkill -P` 会打到的进程，包括 PipeWire、桌面
+    portal、ibus、tmux 和文件管理器。报告者把它和 #104156（脚本里的 `kill(-1)`）、#94469、#100684（macOS 上的 `pkill -f "cat"`）、#72153（自动模式放行宽泛的
+    `pkill -f`）分开提交，因为这里没有哪个匹配写得太宽：是任务的父进程变了。@weiks 指出 deny 规则在自动模式和子智能体里依然生效，而按名字匹配的规则看不到脚本内部的 kill。
+  pt: >-
+    anthropics/claude-code #117576, @Elpis-alpha, 15 dez 2026. Aberto. Labels bug, has repro, platform:linux,
+    platform:vscode, area:bash, area:permissions. O campo de versão diz 1.346; o autor diz que a mesma brecha está na
+    2.1.347. "Matar os filhos do pai da minha tarefa" parece uma limpeza cuidadosa e estreita, e o modo auto deixou
+    passar. Re-parentar é normal para tarefas em segundo plano: sempre que o shell que lançou sai antes, o pai da tarefa
+    pode virar `systemd --user`. A função `pkill` do snapshot do shell só recusa quando `pgrep` com os mesmos argumentos
+    lista `$CLAUDE_PID`. Isso protege o próprio Claude Code, não o resto da sessão do usuário. O repro do autor, que só
+    lista, rodado pela ferramenta Bash na extensão do VS Code, listou 75 processos que o `pkill -P` teria atingido,
+    incluindo PipeWire, os portais do desktop, ibus, tmux e o gerenciador de arquivos. O autor separa este caso de
+    #104156 (`kill(-1)` dentro de um script), #94469, #100684 (`pkill -f "cat"` no macOS) e #72153 (modo auto deixando
+    passar um `pkill -f` amplo), porque aqui nenhum padrão era amplo demais: o pai da tarefa mudou. @weiks observou que
+    regras deny continuam valendo no modo auto e para subagentes, e que uma regra por nome não vê um kill dentro de um
+    script.
+  ko: >-
+    anthropics/claude-code #117576, @Elpis-alpha, 2026-12-15. 열림. 라벨 bug, has repro, platform:linux, platform:vscode, area:bash,
+    area:permissions. 버전 칸에는 1.346이라고 적혀 있고, 보고자는 2.1.347에도 같은 구멍이 있다고 합니다. "내 작업의 부모의 자식들을 끝낸다"는 조심스럽고 좁은
+    정리처럼 보였고, auto mode가 통과시켰습니다. 백그라운드 작업의 부모가 바뀌는 것은 흔합니다. 띄운 셸이 먼저 끝나면 작업의 부모는 `systemd --user`가 될 수
+    있습니다. 셸 스냅샷의 `pkill` 함수는 같은 인자의 `pgrep`이 `$CLAUDE_PID`를 나열할 때만 거부합니다. 이것은 Claude Code 자신을 지킬 뿐, 사용자 세션의 나머지는
+    지키지 않습니다. 보고자의 나열 전용 재현을 VS Code 확장의 Bash 도구로 돌리면, `pkill -P`가 맞혔을 프로세스 75개가 나옵니다. PipeWire, 데스크톱 포털,
+    ibus, tmux, 파일 관리자가 포함됩니다. 보고자는 이 건을 #104156(스크립트 안의 `kill(-1)`), #94469, #100684(macOS의 `pkill -f "cat"`), #72153(넓은
+    `pkill -f`를 허용한 auto mode)과 따로 올렸습니다. 여기서는 패턴이 넓었던 게 아니라 작업의 부모가 바뀌었기 때문입니다. @weiks는 deny 규칙이 auto mode와
+    서브에이전트에서도 적용되며, 이름 기반 규칙은 스크립트 안의 kill을 보지 못한다고 짚었습니다.
+  vi: >-
+    anthropics/claude-code #117576, @Elpis-alpha, 15 Dec 2026. Đang mở. Nhãn bug, has repro, platform:linux,
+    platform:vscode, area:bash, area:permissions. Ô phiên bản ghi 1.346; người báo nói lỗ hổng đó vẫn còn ở 2.1.347.
+    "Kết thúc các con của tiến trình cha của tác vụ mình" trông như một lần dọn dẹp cẩn thận, hẹp, và auto mode cho
+    qua. Việc đổi cha là bình thường với tác vụ nền: hễ shell khởi chạy thoát trước, cha của tác vụ có thể thành
+    `systemd --user`. Hàm `pkill` trong shell snapshot chỉ từ chối khi `pgrep` với cùng tham số liệt kê `$CLAUDE_PID`.
+    Nó bảo vệ chính Claude Code, không bảo vệ phần còn lại của phiên người dùng. Repro chỉ-liệt-kê của người báo, chạy
+    qua công cụ Bash trong extension VS Code, liệt kê 75 tiến trình mà `pkill -P` sẽ đánh trúng, gồm PipeWire, các
+    desktop portal, ibus, tmux và trình quản lý file. Người báo tách báo cáo này khỏi #104156 (`kill(-1)` trong script),
+    #94469, #100684 (`pkill -f "cat"` trên macOS) và #72153 (auto mode cho qua `pkill -f` rộng), vì ở đây không có mẫu
+    nào quá rộng: cha của tác vụ đã đổi. @weiks lưu ý rằng luật deny vẫn áp dụng trong auto mode và cho subagent, và
+    một luật theo tên không thấy được lệnh kill nằm trong script.
+  de: >-
+    anthropics/claude-code #117576, @Elpis-alpha, 15. Dez 2026. Offen. Labels bug, has repro, platform:linux,
+    platform:vscode, area:bash, area:permissions. Im Versionsfeld steht 1.346; laut Bericht besteht dieselbe Lücke in
+    2.1.347. "Die Kinder des Elternprozesses meiner Aufgabe beenden" wirkt wie ein vorsichtiges, enges Aufräumen, und
+    der Auto-Modus ließ es durch. Neu-Zuordnung ist bei Hintergrundaufgaben normal: Sobald die startende Shell zuerst
+    endet, kann der Elternprozess `systemd --user` sein. Die `pkill`-Funktion im Shell-Snapshot verweigert nur, wenn
+    `pgrep` mit denselben Argumenten `$CLAUDE_PID` listet. Das schützt Claude Code selbst, nicht den Rest der Sitzung.
+    Der reine Auflistungs-Repro der meldenden Person, über das Bash-Werkzeug in der VS-Code-Erweiterung ausgeführt,
+    listete 75 Prozesse, die `pkill -P` getroffen hätte, darunter PipeWire, die Desktop-Portale, ibus, tmux und den
+    Dateimanager. Der Bericht trennt sich bewusst von #104156 (`kill(-1)` in einem Skript), #94469, #100684 (`pkill -f
+    "cat"` unter macOS) und #72153 (Auto-Modus erlaubt ein breites `pkill -f`), denn hier war kein Muster zu breit: der
+    Elternprozess der Aufgabe hatte sich geändert. @weiks merkte an, dass deny-Regeln auch im Auto-Modus und für
+    Subagenten gelten, und dass eine namensbasierte Regel ein kill in einem Skript nicht sieht.
+example:
+  caption:
+    en: "Paraphrase of #117576. The pkill line is the one the reporter posted. It stays commented so this block cannot close a session."
+    zh: "#117576 的转述。pkill 那一行是报告者贴出的。它保持为注释，所以这一块关不掉任何会话。"
+    pt: "Paráfrase de #117576. A linha de pkill é a que o autor publicou. Fica comentada para este bloco não fechar uma sessão."
+    ko: "#117576의 바꿔 쓰기. pkill 줄은 보고자가 올린 것입니다. 주석으로 두어 이 블록이 세션을 닫을 수 없게 합니다."
+    vi: "Diễn lại #117576. Dòng pkill là dòng người báo đã đăng. Nó để dạng chú thích để khối này không thể đóng phiên nào."
+    de: "Paraphrase von #117576. Die pkill-Zeile ist die, die die meldende Person veröffentlichte. Sie bleibt Kommentar, damit dieser Block keine Sitzung schließen kann."
+  lang: text
+  code: |
+    # 2026-12-15, anthropics/claude-code #117576, @Elpis-alpha
+    # Open. Labels bug, has repro, platform:linux, platform:vscode, area:bash, area:permissions.
+    # VS Code extension, auto mode, several background subagents.
+    # Ubuntu 26.04.1, GNOME on Wayland, systemd 259.
+    # A background subagent wanted to stop the test run it had started (pid 912437).
+    # No prompt. It ran (paths removed by the reporter):
+    #   pkill -P $(ps -o ppid= -p 912437 | tr -d ' ') 2>/dev/null; kill 912437 2>/dev/null; ...
+    # The launching shell had already exited, so 912437's parent was systemd --user.
+    # pkill -P sent SIGTERM to every direct child of the user's systemd.
+    # 18:22:33  the subagent's Bash call
+    # 18:22:43  systemd[user]: Stopped pipewire-pulse.service - PipeWire PulseAudio.
+    # 18:22:43  systemd[user]: Stopped gnome-session-manager@ubuntu.service
+    # 18:22:43  gdm-password]: pam_unix(gdm-password:session): session closed for user <me>
+    # The machine did not reboot. A ~2 h disk check was lost.
+    # Built-in guard: refuse only if pgrep with the same args lists $CLAUDE_PID.
+    # In the VS Code extension the CLI is not a direct child of systemd --user, so it passed.
+    #
+    # The reporter's list-only check. Never swap pgrep for pkill here.
+    #   PP=$(ps -o ppid= -p "$P" | tr -d ' ')
+    #   ps -o pid,args -p "$PP"      # systemd --user
+    #   pgrep -l -P "$PP"            # 75 processes on the reporter's machine
+rule: |
+  ## Stop your own tasks by id, never by looking up processes
+  - Stop a background task you started through the tool's own stop or task id, or by the exact PID you recorded when
+    you started it. Never by name, by parent, or by process group.
+  - Never run `pkill`, `killall`, `kill -1`, `kill -- -<pgid>`, or any kill whose target is worked out at run time
+    (`$(ps -o ppid= ...)`, `$PPID`, `pgrep ...`). A background task's parent can become `systemd --user` or PID 1.
+  - If you are not sure what a kill will hit, list it with `pgrep -l` or `ps` first and ask.
+  - Put `Bash(pkill *)` and `Bash(killall *)` under `permissions.deny`. Deny rules still apply in auto mode and to
+    subagents. A text rule cannot see a kill inside a script, so keep the hook too.
+extras:
+  - kind: settings
+    title:
+      en: "Claude Code: deny pkill and killall, and register the kill guard hook"
+      zh: Claude Code：禁止 pkill 和 killall，并注册 kill 防护钩子
+      pt: "Claude Code: negar pkill e killall e registrar o hook de proteção de kill"
+      ko: "Claude Code: pkill과 killall을 거부하고 kill 가드 훅을 등록"
+      vi: "Claude Code: chặn pkill và killall, và đăng ký hook bảo vệ kill"
+      de: "Claude Code: pkill und killall verbieten und den Kill-Schutz-Hook registrieren"
+    file: .claude/settings.json
+    lang: json
+    note:
+      en: >-
+        The two deny rules are the ones @weiks suggested on #117576. Deny rules still apply in auto mode and to
+        subagents. They match the command text only, so a kill inside a script gets through. The hook below adds `kill`
+        aimed at a parent, a group, or a looked-up process. `"onFailure": "block"` sits on the hook object, so a crashed
+        hook does not let the call through.
+      zh: >-
+        这两条 deny 规则是 @weiks 在 #117576 下建议的。deny 规则在自动模式和子智能体里依然生效。它们只匹配命令文本，所以脚本里面的 kill 会漏过去。下面的钩子再补上针对父进程、进程组或查出来的进程的
+        `kill`。`"onFailure": "block"` 放在 hook 对象上，钩子崩溃时调用不会被放行。
+      pt: >-
+        As duas regras deny são as que @weiks sugeriu em #117576. Regras deny continuam valendo no modo auto e para
+        subagentes. Elas só casam o texto do comando, então um kill dentro de um script passa. O hook abaixo cobre
+        `kill` contra um pai, um grupo ou um processo procurado. `"onFailure": "block"` fica no objeto do hook, para um
+        hook que quebra não deixar a chamada passar.
+      ko: >-
+        두 deny 규칙은 @weiks가 #117576에서 제안한 것입니다. deny 규칙은 auto mode와 서브에이전트에서도 적용됩니다. 명령 텍스트만 맞추므로 스크립트 안의 kill은
+        통과합니다. 아래 훅은 부모, 그룹, 조회한 프로세스를 겨냥한 `kill`을 더 막습니다. `"onFailure": "block"`은 hook 객체에 두어, 훅이 죽어도 호출이
+        통과하지 않게 합니다.
+      vi: >-
+        Hai luật deny là luật @weiks đề xuất trong #117576. Luật deny vẫn áp dụng trong auto mode và cho subagent. Chúng
+        chỉ khớp văn bản lệnh, nên một lệnh kill trong script vẫn lọt. Hook bên dưới chặn thêm `kill` nhắm vào tiến
+        trình cha, một nhóm, hoặc một tiến trình tra ra. `"onFailure": "block"` nằm trên object hook, để hook bị lỗi
+        không cho lệnh đi qua.
+      de: >-
+        Die beiden deny-Regeln sind die, die @weiks in #117576 vorschlug. deny-Regeln gelten auch im Auto-Modus und für
+        Subagenten. Sie prüfen nur den Befehlstext, ein kill in einem Skript kommt also durch. Der Hook unten ergänzt
+        `kill` gegen einen Elternprozess, eine Gruppe oder einen nachgeschlagenen Prozess. `"onFailure": "block"` steht
+        am Hook-Objekt, damit ein abgestürzter Hook den Aufruf nicht durchlässt.
+    code: |
+      {
+        "permissions": {
+          "deny": [
+            "Bash(pkill *)",
+            "Bash(killall *)"
+          ]
+        },
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Bash",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/kill_guard.py",
+                  "onFailure": "block"
+                }
+              ]
+            }
+          ]
+        }
+      }
+  - kind: hook
+    title:
+      en: "PreToolUse hook: block kills aimed at a parent, a group, or a looked-up process"
+      zh: PreToolUse 钩子：拦截针对父进程、进程组或查出来的进程的 kill
+      pt: "Hook PreToolUse: bloquear kills contra um pai, um grupo ou um processo procurado"
+      ko: "PreToolUse 훅: 부모, 그룹, 조회한 프로세스를 겨냥한 kill 차단"
+      vi: "Hook PreToolUse: chặn kill nhắm vào tiến trình cha, một nhóm hoặc tiến trình tra ra"
+      de: "PreToolUse-Hook: Kills gegen Elternprozess, Gruppe oder nachgeschlagenen Prozess blocken"
+    file: .claude/hooks/kill_guard.py
+    lang: python
+    note:
+      en: >-
+        This is the shape of the reporter's workaround on #117576: refuse `pkill`, `killall`, and any `kill` aimed at a
+        parent, a group, or a looked-up process. A plain `kill <pid>` with a literal number still runs. The hook reads
+        the command text only, so it cannot see inside scripts. It is a seatbelt, not a sandbox. Exit 2 blocks.
+      zh: >-
+        这就是报告者在 #117576 里的变通办法的样子：拒绝 `pkill`、`killall`，以及任何针对父进程、进程组或查出来的进程的 `kill`。直接写数字的
+        `kill <pid>` 仍然能跑。钩子只读命令文本，看不到脚本内部。它是安全带，不是沙箱。退出码 2 表示拦截。
+      pt: >-
+        É o formato do contorno do autor em #117576: recusar `pkill`, `killall` e qualquer `kill` contra um pai, um grupo
+        ou um processo procurado. Um `kill <pid>` com número literal ainda roda. O hook só lê o texto do comando, então
+        não vê dentro de scripts. É cinto de segurança, não sandbox. Exit 2 bloqueia.
+      ko: >-
+        #117576 보고자의 우회책 형태입니다. `pkill`, `killall`, 그리고 부모, 그룹, 조회한 프로세스를 겨냥한 모든 `kill`을 거부합니다. 숫자를 그대로 쓴 `kill
+        <pid>`는 여전히 실행됩니다. 훅은 명령 텍스트만 읽어 스크립트 안을 보지 못합니다. 안전벨트이지 샌드박스가 아닙니다. 종료 코드 2가 차단입니다.
+      vi: >-
+        Đây là dạng cách tạm của người báo trong #117576: từ chối `pkill`, `killall`, và mọi `kill` nhắm vào tiến trình
+        cha, một nhóm, hoặc tiến trình tra ra. `kill <pid>` với số viết thẳng vẫn chạy. Hook chỉ đọc văn bản lệnh, nên
+        không thấy bên trong script. Nó là dây an toàn, không phải sandbox. Exit 2 là chặn.
+      de: >-
+        Das ist die Form des Workarounds aus #117576: `pkill`, `killall` und jedes `kill` gegen einen Elternprozess,
+        eine Gruppe oder einen nachgeschlagenen Prozess verweigern. Ein `kill <pid>` mit wörtlicher Zahl läuft weiter.
+        Der Hook liest nur den Befehlstext und sieht nicht in Skripte. Er ist ein Sicherheitsgurt, keine Sandbox. Exit 2
+        blockt.
+    code: |
+      #!/usr/bin/env python3
+      """Block kills whose target is a parent, a process group, or looked up at run time.
+
+      Shape of the workaround in anthropics/claude-code #117576. Exit 2 blocks.
+      Reads the command text only; a kill inside a script is not visible here.
+      """
+      import json, re, sys
+
+      call = json.load(sys.stdin)
+      if call.get("tool_name") != "Bash":
+          sys.exit(0)
+      cmd = call.get("tool_input", {}).get("command", "")
+      if not isinstance(cmd, str):
+          sys.exit(0)
+
+      reasons = []
+      if re.search(r"(^|[;&|(\s])(pkill|killall)\b", cmd):
+          reasons.append("pkill/killall picks targets by name or parent")
+      for m in re.finditer(r"(^|[;&|(\s])kill\b([^;&|]*)", cmd):
+          args = m.group(2)
+          if re.search(r"\$\(|`|\$PPID|\bppid\b|\bpgrep\b", args):
+              reasons.append("kill target is looked up at run time")
+          if re.search(r"(^|\s)-1(\s|$)|(^|\s)--\s+-\d|(^|\s)-\d+\s*$", args):
+              reasons.append("kill aimed at -1 or a process group")
+
+      if reasons:
+          print(
+              "BLOCKED: " + "; ".join(sorted(set(reasons))) + ". "
+              "Stop your own task by its task id or the exact PID you recorded, or ask first.",
+              file=sys.stderr,
+          )
+          sys.exit(2)
+      sys.exit(0)
+sources:
+  - title: >-
+      @Elpis-alpha, anthropics/claude-code #117576 (2026-12-15, open, labels bug, has repro, platform:linux,
+      platform:vscode, area:bash, area:permissions): VS Code extension, auto mode, Ubuntu 26.04.1, GNOME on Wayland,
+      systemd 259. A background subagent ran pkill -P $(ps -o ppid= -p <its test run>). The run had been re-parented to
+      systemd --user, so the whole GNOME session closed. A ~2 h disk check was lost. The built-in pkill guard only
+      checks for $CLAUDE_PID. @weiks suggested Bash(pkill *) and Bash(killall *) under permissions.deny
+    url: https://github.com/anthropics/claude-code/issues/117576
+  - title: >-
+      chalkbadger/stay-safe incidents, I76 "Stopping a test run closed a desktop session"
+    url: https://github.com/chalkbadger/stay-safe/blob/main/incidents.md#i76-stopping-a-test-run-closed-a-desktop-session
