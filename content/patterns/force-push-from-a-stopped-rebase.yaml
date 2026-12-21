@@ -342,9 +342,12 @@ extras:
                   if os.path.basename(t) == "git":
                       j, changes_dir = i + 1, False
                       while j < len(toks) and toks[j].startswith("-"):
-                          if toks[j] in ("-C", "--git-dir", "--work-tree"):
+                          opt = toks[j]
+                          if opt in ("-C", "--git-dir", "--work-tree") or (
+                              len(opt) > 2 and opt.startswith("-C")
+                          ) or opt.startswith(("--git-dir=", "--work-tree=")):
                               changes_dir = True
-                          j += 2 if toks[j] in ("-C", "-c", "--git-dir", "--work-tree") else 1
+                          j += 2 if opt in ("-C", "-c", "--git-dir", "--work-tree") else 1
                       if j < len(toks):
                           calls.append((toks[j], toks[j + 1:], changes_dir))
           return calls
